@@ -38,6 +38,12 @@
           "thumb": "img/icc.png"
         }
       ]
+    },
+    {
+      "key": "cricket-history",
+      "label": "Cricket History",
+      "line1": "Cricket",
+      "pieces": []
     }
   ]
 }
