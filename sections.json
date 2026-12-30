@@ -43,13 +43,7 @@
       "key": "test-section",
       "label": "Test Section",
       "line1": "Cricket",
-      "pieces": [
-        {
-          "title": "Throwaway piece",
-          "slug": "throwaway-piece",
-          "thumb": "img/uploads/throwaway-piece-cover.png"
-        }
-      ]
+      "pieces": []
     }
   ]
 }
