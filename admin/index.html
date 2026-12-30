@@ -560,11 +560,24 @@ function commitAll(extra,blobs,message){
           .then(function(r){acc.push({path:b.path,mode:'100644',type:'blob',sha:r.sha});return acc});
       })},Promise.resolve(entries));
     }).then(function(entries){
-      return gh('/git/trees',{method:'POST',body:{base_tree:TREE,tree:entries}});
-    }).then(function(tr){
-      return gh('/git/commits',{method:'POST',body:{message:message,tree:tr.sha,parents:[PARENT]}});
-    }).then(function(c){
-      return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:{sha:c.sha,force:false}}).then(function(){return c.sha});
+      // the ref can lag a moment behind a previous write, so rebuild the commit on the current head and retry
+      var tries=0;
+      function push(){
+        return gh('/git/ref/heads/'+BRANCH).then(function(ref){PARENT=ref.object.sha;return gh('/git/commits/'+PARENT)})
+          .then(function(c){TREE=c.tree.sha;return gh('/git/trees',{method:'POST',body:{base_tree:TREE,tree:entries}})})
+          .then(function(tr){return gh('/git/commits',{method:'POST',body:{message:message,tree:tr.sha,parents:[PARENT]}})})
+          .then(function(c){
+            return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:{sha:c.sha,force:false}}).then(function(){return c.sha});
+          })
+          .catch(function(e){
+            tries++;
+            if(tries<4 && /fast forward|conflict|not a fast|sha/i.test(e.message)){
+              return new Promise(function(r){setTimeout(r,1500)}).then(push);
+            }
+            throw e;
+          });
+      }
+      return push();
     });
   });
 }
