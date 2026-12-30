@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin · Cover Drive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -430,7 +430,7 @@ function gh(path,opts){
   opts=opts||{};
   var h={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
   if(opts.body)h['Content-Type']='application/json';
-  return fetch(API+path,{method:opts.method||'GET',headers:h,body:opts.body?JSON.stringify(opts.body):undefined})
+  return fetch(API+path,{method:opts.method||'GET',headers:h,cache:'no-store',body:opts.body?JSON.stringify(opts.body):undefined})
     .then(function(r){
       return r.text().then(function(t){
         var j=null; try{j=t?JSON.parse(t):null}catch(e){}
@@ -515,6 +515,9 @@ function buildPage(indexHtml,title,body,cover){
   var p=partsOf(indexHtml);
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<title>'+esc(title)+'</title>'+
+    '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'+
+    '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">'+
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'+
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'+
     '<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">'+
     p.style+'</head><body>'+p.header+heroHtml(cover,title)+'<article class="art">'+body+'</article>'+p.footer+p.js+'</body></html>';
