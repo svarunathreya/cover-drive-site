@@ -60,6 +60,14 @@ input[type=file]{margin-top:8px;font-size:14px}
 .sechead .spacer,.piecerow .spacer{flex:1}
 .piecerow{display:flex;align-items:center;gap:8px;font-size:13px;color:#55554f;padding:5px 0 0 2px}
 .piecerow select{width:auto;margin:0;padding:3px 6px;font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(16,16,12,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:200}
+.modalbox{background:#fff;border-radius:4px;max-width:520px;width:100%;padding:22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modalbox h2{font-family:Oswald,sans-serif;font-weight:400;font-size:21px;margin:0 0 12px}
+.modalbox p{margin:0 0 10px;font-size:14.5px}
+.modalbox ul{margin:0 0 12px;padding-left:20px;font-size:14.5px}
+.modalbox li{margin:0 0 4px}
+.modalbox .hint{margin:12px 0 0}
+.mActs{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .hidden{display:none !important}
 </style>
 </head>
@@ -112,6 +120,7 @@ input[type=file]{margin-top:8px;font-size:14px}
       <button id="newSec" class="btn small">+ New section</button>
     </div>
     <div id="secList"></div>
+    <p class="hint" style="margin:10px 0 0">Removing a piece deletes its page, its menu entry and its landing-page row in one go. The repo keeps the old copy, so it can be restored from history.</p>
   </div>
 
   <div class="grid2">
@@ -152,6 +161,17 @@ input[type=file]{margin-top:8px;font-size:14px}
   <div class="log" id="log"></div>
 </section>
 
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modalbox">
+    <h2 id="mTitle">Remove this piece?</h2>
+    <div id="mBody"></div>
+    <div class="mActs">
+      <button id="mCancel" class="btn ghost">Cancel</button>
+      <button id="mOk" class="btn red">Remove</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -453,6 +473,7 @@ function activeKeyFor(base){
 function navHtml(active){
   var out='<nav class="nav">';
   SECTIONS.sections.forEach(function(s){
+    if(!s.pieces.length)return;
     var on=s.key===active?' on':'';
     var items=s.pieces.map(function(p){return '<a href="'+p.slug+'.html">'+esc(p.title)+'</a>'}).join('');
     out+='<div class="it m'+on+'"><a href="'+s.key+'.html">'+esc(s.label)+'</a>'+
@@ -509,8 +530,12 @@ function syncChanges(list){
   });
   if(indexF){
     SECTIONS.sections.forEach(function(s){
-      var page=rebuildLanding(indexF.text,s);
       var cur=list.filter(function(f){return f.path===s.key+'.html'})[0];
+      if(!s.pieces.length){
+        if(cur)changes[s.key+'.html']=null;
+        return;
+      }
+      var page=rebuildLanding(indexF.text,s);
       if(!cur||cur.text!==page)changes[s.key+'.html']=page;
     });
   }
@@ -567,6 +592,46 @@ function saveSections(msg,extra){
     say('Done. The site is up to date.');
   }).catch(function(e){ say('Stopped: '+e.message); throw e; });
 }
+function ask(title,html,okLabel){
+  return new Promise(function(res){
+    $('mTitle').textContent=title;
+    $('mBody').innerHTML=html;
+    $('mOk').textContent=okLabel||'Remove';
+    $('modal').classList.remove('hidden');
+    function done(v){
+      $('modal').classList.add('hidden');
+      $('mOk').onclick=null; $('mCancel').onclick=null;
+      res(v);
+    }
+    $('mOk').onclick=function(){done(true)};
+    $('mCancel').onclick=function(){done(false)};
+  });
+}
+function removePiece(sec,p){
+  getFile(p.slug+'.html').then(function(f){
+    var imgs=[], re=/src="(img\/uploads\/[^"]+)"/g, m;
+    while((m=re.exec(f.text))) if(imgs.indexOf(m[1])<0) imgs.push(m[1]);
+    return collect().then(function(list){
+      var others=list.filter(function(x){return x.path!==p.slug+'.html'}).map(function(x){return x.text}).join('\n');
+      var orphan=imgs.filter(function(src){return others.indexOf(src)<0});
+      var html='<p><b>'+esc(p.title)+'</b> will be removed from <b>'+esc(sec.label)+'</b>, along with:</p>'+
+        '<ul><li>the page <b>/'+p.slug+'.html</b></li>'+
+        '<li>its entry in the menu on every page</li>'+
+        '<li>its row on the '+esc(sec.label)+' landing page</li>'+
+        (orphan.length?'<li>its '+orphan.length+' image'+(orphan.length===1?'':'s')+', which nothing else on the site uses</li>':'')+
+        '</ul>'+
+        '<p class="hint">Nothing is really lost: the repo keeps every version, so this can be brought back from its history if you change your mind.</p>';
+      return ask('Remove this piece?',html,'Remove the piece').then(function(ok){
+        if(!ok)return;
+        sec.pieces=sec.pieces.filter(function(x){return x.slug!==p.slug});
+        renderSections();
+        var extra={}; extra[p.slug+'.html']=null;
+        orphan.forEach(function(src){extra[src]=null});
+        return saveSections('Remove piece: '+p.title,extra);
+      });
+    });
+  }).catch(function(e){ say('Stopped: '+e.message); });
+}
 function renderSections(){
   var box=$('secList'); box.innerHTML='';
   SECTIONS.sections.forEach(function(s,i){
@@ -604,6 +669,11 @@ function renderSections(){
     };
     head.appendChild(rm);
     d.appendChild(head);
+    if(!s.pieces.length){
+      var none=document.createElement('p'); none.className='hint'; none.style.margin='6px 0 0';
+      none.textContent='No pieces yet, so it is not in the menu and has no landing page. Both appear with its first piece.';
+      d.appendChild(none);
+    }
     s.pieces.forEach(function(p,pi){
       var row=document.createElement('div'); row.className='piecerow';
       var t=document.createElement('span'); t.textContent=p.title; row.appendChild(t);
@@ -619,6 +689,9 @@ function renderSections(){
         renderSections(); saveSections('Move “'+p.title+'” to '+dest.label);
       };
       row.appendChild(sel);
+      var del=document.createElement('button'); del.className='btn ghost small'; del.textContent='Remove';
+      del.onclick=function(){ removePiece(s,p); };
+      row.appendChild(del);
       d.appendChild(row);
     });
     box.appendChild(d);
