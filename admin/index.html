@@ -532,8 +532,9 @@ $('publishBtn').onclick=function(){
         if(!isUpdate){
           var land=list.filter(function(f){return f&&f.path===landing})[0];
           if(land){
-            var row=addRow(land.text,slug,title,coverSrc);
-            if(row&&row!==land.text)changes[landing]=row;
+            var base=changes[landing]||land.text;
+            var row=addRow(base,slug,title,coverSrc);
+            if(row&&row!==base)changes[landing]=row;
           }
         }
         return {changes:changes,isUpdate:isUpdate};
