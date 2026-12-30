@@ -119,6 +119,7 @@ input[type=file]{margin-top:8px;font-size:14px}
         <span>Body</span><span class="spacer"></span>
         <button id="addP" class="btn ghost small">+ Paragraph</button>
         <button id="addImg" class="btn ghost small">+ Your image</button>
+        <input id="bodyImg" type="file" accept="image/*" class="hidden">
       </div>
       <div id="blocks"></div>
     </div>
@@ -269,11 +270,8 @@ function renderBlocks(){
   });
 }
 $('addP').onclick=function(){blocks.push({type:'p',text:''});renderBlocks()};
-$('addImg').onclick=function(){
-  var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-  inp.onchange=function(){ if(inp.files[0]) addImageFile(inp.files[0]) };
-  inp.click();
-};
+$('addImg').onclick=function(){ var inp=$('bodyImg'); inp.value=''; inp.click(); };
+$('bodyImg').onchange=function(){ if(this.files[0]) addImageFile(this.files[0]); };
 function readFile(f){
   return new Promise(function(res,rej){
     var fr=new FileReader();
