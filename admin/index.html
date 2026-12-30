@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Cover Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f4f2ec;color:#212121;font:400 15px/1.6 "Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#8a3324}
+.top{background:#16160f;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px}
+.top .nm{font-family:Oswald,sans-serif;font-size:15px;letter-spacing:.19em;text-transform:uppercase}
+.top .sub{opacity:.6;font-size:13px}
+.top .spacer{flex:1}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 22px 70px}
+.card{background:#fff;border:1px solid #e2ded2;border-radius:4px;padding:22px}
+h1{font-family:Oswald,sans-serif;font-weight:400;font-size:22px;letter-spacing:.02em;margin:0 0 4px}
+.hint{color:#6a6a63;font-size:13px;margin:0 0 14px}
+label{display:block;margin:0 0 14px;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:#55554f}
+input[type=text],input[type=password],input[type=search],select,textarea{width:100%;border:1px solid #d8d4c8;background:#fff;padding:9px 11px;font:400 15px/1.5 "Open Sans",sans-serif;color:#212121;border-radius:3px;margin-top:6px}
+textarea{min-height:96px;resize:vertical}
+input[type=file]{margin-top:8px;font-size:14px}
+.btn{font:600 14px "Open Sans",sans-serif;background:#212121;color:#fff;border:0;border-radius:3px;padding:10px 16px;cursor:pointer}
+.btn:hover{background:#000}
+.btn.ghost{background:#fff;color:#212121;border:1px solid #cfcabd}
+.btn.ghost:hover{background:#f6f4ee}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.red{background:#D3413F}
+.btn.red:hover{background:#b83634}
+.msg{margin:12px 0 0;font-size:14px;color:#8a3324;min-height:18px}
+.grid2{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.blocksHead{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font:600 13px "Open Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#55554f}
+.blocksHead .spacer{flex:1}
+.block{border:1px solid #e2ded2;border-radius:4px;padding:10px 12px;margin:0 0 10px;background:#fcfbf7}
+.block .head{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:#6a6a63;letter-spacing:.05em;text-transform:uppercase}
+.block .head .spacer{flex:1}
+.block textarea{margin-top:0;border-color:#e2ded2}
+.block img{max-width:100%;display:block;border-radius:3px}
+.block .credit{font-size:12px;color:#6a6a63;margin-top:6px}
+.bar{display:flex;align-items:center;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.bar .spacer{flex:1}
+.log{margin-top:18px;font:400 13px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;background:#16160f;color:#e8e6df;border-radius:4px;padding:14px;min-height:0;display:none}
+.log.on{display:block}
+.res{border:1px solid #e2ded2;border-radius:4px;overflow:hidden;background:#fcfbf7;margin-bottom:10px}
+.res img{width:100%;height:110px;object-fit:cover;display:block;background:#eee}
+.res .meta{padding:7px 9px;font-size:11.5px;line-height:1.45;color:#55554f}
+.res .meta b{display:block;font-size:12px;color:#212121;font-weight:600;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .acts{display:flex;gap:6px;padding:0 9px 9px}
+.res .acts .btn{padding:5px 8px;font-size:12px}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="nm">Cover Drive</span><span class="sub">admin</span>
+  <span class="spacer"></span>
+  <a class="sub" href="/" style="color:#fff">View site</a>
+</div>
+
+<div class="wrap">
+
+<section id="gate" class="card" style="max-width:520px;margin:40px auto">
+  <h1 id="gateTitle">Admin</h1>
+  <p class="hint" id="gateHint"></p>
+
+  <div id="setupFields" class="hidden">
+    <label>GitHub key
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    </label>
+    <p class="hint">A fine-grained token for svarunathreya/cover-drive-site with Contents: Read and write. It is kept encrypted in this browser only and never sent anywhere except github.com.</p>
+    <label>Choose a passcode <input id="pass1" type="password" autocomplete="new-password"></label>
+    <label>Repeat it <input id="pass2" type="password" autocomplete="new-password"></label>
+    <button id="doSetup" class="btn">Save and open the editor</button>
+  </div>
+
+  <div id="unlockFields" class="hidden">
+    <label>Passcode <input id="pass" type="password" autocomplete="current-password"></label>
+    <button id="doUnlock" class="btn">Unlock</button>
+    <button id="forget2" class="btn ghost">Forget this device</button>
+  </div>
+
+  <p class="msg" id="gateMsg"></p>
+</section>
+
+<section id="app" class="hidden">
+  <div class="bar">
+    <h1>New page</h1>
+    <span class="spacer"></span>
+    <button id="previewBtn" class="btn ghost small">Preview</button>
+    <button id="publishBtn" class="btn small red">Publish</button>
+    <button id="passBtn" class="btn ghost small">Change passcode</button>
+    <button id="lockBtn" class="btn ghost small">Lock</button>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <label>Title <input id="title" type="text" placeholder="Sri Lanka v South Africa in CT"></label>
+      <div class="two">
+        <label>Section
+          <select id="section">
+            <option value="analogy">Analogy</option>
+            <option value="reminiscence">Reminiscence</option>
+          </select>
+        </label>
+        <label>Address <input id="slug" type="text" placeholder="auto from the title"></label>
+      </div>
+      <label>Cover image, optional <input id="heroInput" type="file" accept="image/*"></label>
+      <div class="hint" id="heroInfo">Without one the page uses the first image in the body, or the section's own photograph.</div>
+
+      <div class="blocksHead">
+        <span>Body</span><span class="spacer"></span>
+        <button id="addP" class="btn ghost small">+ Paragraph</button>
+        <button id="addImg" class="btn ghost small">+ Your image</button>
+      </div>
+      <div id="blocks"></div>
+    </div>
+
+    <aside class="card">
+      <h1 style="font-size:17px">Find images</h1>
+      <p class="hint">Wikimedia Commons only, filtered to licences that allow commercial use. Nothing is added until you pick it.</p>
+      <label>What the piece is about
+        <input id="q" type="search" placeholder="cover drive, cricket">
+      </label>
+      <button id="searchBtn" class="btn small">Search</button>
+      <div id="results" style="margin-top:14px"></div>
+    </aside>
+  </div>
+
+  <div class="log" id="log"></div>
+</section>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+var OWNER='svarunathreya', REPO='cover-drive-site', BRANCH='main';
+var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
+var STORE='cd_admin_v1';
+var token=null, blocks=[{type:'p',text:''}], hero=null, busy=false;
+
+/* ---------- small helpers ---------- */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function b64bytes(bytes){var a=new Uint8Array(bytes),s='',i,CH=0x8000;
+  for(i=0;i<a.length;i+=CH){s+=String.fromCharCode.apply(null,a.subarray(i,i+CH))}return btoa(s)}
+function b64str(str){return b64bytes(new TextEncoder().encode(str))}
+function unb64(s){var raw=atob(String(s).replace(/\s/g,''));var a=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a}
+function unb64str(s){return new TextDecoder().decode(unb64(s))}
+function slugify(t){return t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)}
+function extOf(name,mime){var m=(mime||'').match(/^image\/(jpeg|png|webp|gif)/i);
+  if(m)return m[1].toLowerCase()==='jpeg'?'jpg':m[1].toLowerCase();
+  var e=(name||'').split('.').pop().toLowerCase();
+  return ['jpg','jpeg','png','webp','gif'].indexOf(e)>=0?(e==='jpeg'?'jpg':e):'jpg'}
+function say(s){var l=$('log');l.classList.add('on');l.textContent+=s+'\n';l.scrollTop=l.scrollHeight}
+function clearLog(){$('log').textContent='';$('log').classList.remove('on')}
+
+/* ---------- crypto: token kept encrypted with the passcode ---------- */
+function toB64(buf){return b64bytes(new Uint8Array(buf))}
+function fromB64(s){return unb64(s)}
+function deriveKey(pass,salt){
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey'])
+    .then(function(base){
+      return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:200000,hash:'SHA-256'},
+        base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    });
+}
+function saveVault(pass,plain){
+  var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  return deriveKey(pass,salt).then(function(key){
+    return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(plain));
+  }).then(function(ct){
+    localStorage.setItem(STORE,JSON.stringify({v:1,salt:toB64(salt),iv:toB64(iv),ct:toB64(ct)}));
+  });
+}
+function openVault(pass){
+  var rec=JSON.parse(localStorage.getItem(STORE)||'null');
+  if(!rec)return Promise.reject(new Error('no vault'));
+  return deriveKey(pass,fromB64(rec.salt)).then(function(key){
+    return crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(rec.iv)},key,fromB64(rec.ct));
+  }).then(function(pt){return new TextDecoder().decode(pt)});
+}
+
+/* ---------- gate ---------- */
+function showGate(){
+  $('gate').classList.remove('hidden'); $('app').classList.add('hidden');
+  var has=!!localStorage.getItem(STORE);
+  $('setupFields').classList.toggle('hidden',has);
+  $('unlockFields').classList.toggle('hidden',!has);
+  $('gateTitle').textContent=has?'Unlock':'Set up this device';
+  $('gateHint').textContent=has
+    ? 'Enter the passcode you set for this browser.'
+    : 'One-time setup on this device: paste your GitHub key and choose a passcode to unlock the editor with.';
+  $('gateMsg').textContent='';
+}
+function openApp(){
+  $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
+  if(!$('blocks').childNodes.length){renderBlocks()}
+}
+$('doSetup').onclick=function(){
+  var t=$('token').value.trim(), p1=$('pass1').value, p2=$('pass2').value;
+  if(!t){$('gateMsg').textContent='Paste the GitHub key first.';return}
+  if(p1.length<6){$('gateMsg').textContent='Use a passcode of at least 6 characters.';return}
+  if(p1!==p2){$('gateMsg').textContent='The two passcodes do not match.';return}
+  $('gateMsg').textContent='Saving…';
+  saveVault(p1,t).then(function(){token=t;openApp();$('gateMsg').textContent=''})
+    .catch(function(e){$('gateMsg').textContent='Could not save: '+e.message});
+};
+$('doUnlock').onclick=function(){
+  var p=$('pass').value;
+  if(!p){$('gateMsg').textContent='Enter the passcode.';return}
+  $('gateMsg').textContent='Opening…';
+  openVault(p).then(function(t){token=t;$('pass').value='';openApp()})
+    .catch(function(){$('gateMsg').textContent='That passcode does not open this device.'});
+};
+function forget(){localStorage.removeItem(STORE);token=null;showGate()}
+$('forget2').onclick=forget;
+$('lockBtn').onclick=function(){token=null;showGate()};
+$('passBtn').onclick=function(){
+  var cur=prompt('Current passcode:'); if(cur===null)return;
+  var next=prompt('New passcode (at least 6 characters):'); if(next===null)return;
+  if(next.length<6){alert('Too short.');return}
+  openVault(cur).then(function(t){return saveVault(next,t)})
+    .then(function(){alert('Passcode changed.')})
+    .catch(function(){alert('The current passcode was not right.')});
+};
+
+/* ---------- blocks ---------- */
+function renderBlocks(){
+  var box=$('blocks'); box.innerHTML='';
+  blocks.forEach(function(b,i){
+    var d=document.createElement('div'); d.className='block';
+    var head=document.createElement('div'); head.className='head';
+    var lab=document.createElement('span'); lab.textContent=(b.type==='p'?'Paragraph ':'Image ')+(i+1);
+    head.appendChild(lab);
+    var sp=document.createElement('span'); sp.className='spacer'; head.appendChild(sp);
+    [['↑',-1],['↓',1]].forEach(function(p){
+      var bt=document.createElement('button'); bt.className='btn ghost small'; bt.textContent=p[0];
+      bt.onclick=function(){var j=i+p[1]; if(j<0||j>=blocks.length)return;
+        var t=blocks[i];blocks[i]=blocks[j];blocks[j]=t;renderBlocks()};
+      head.appendChild(bt);
+    });
+    var rm=document.createElement('button'); rm.className='btn ghost small'; rm.textContent='✕';
+    rm.onclick=function(){blocks.splice(i,1); if(!blocks.length)blocks.push({type:'p',text:''}); renderBlocks()};
+    head.appendChild(rm);
+    d.appendChild(head);
+
+    if(b.type==='p'){
+      var ta=document.createElement('textarea');
+      ta.value=b.text; ta.placeholder='Write a paragraph…';
+      ta.oninput=function(){b.text=ta.value};
+      d.appendChild(ta);
+    }else{
+      var img=document.createElement('img'); img.src=b.preview; d.appendChild(img);
+      var info=document.createElement('div'); info.className='credit';
+      info.textContent=b.name+' · '+(b.bytes?Math.round(b.bytes.length/1024)+' KB':'')+(b.credit?' · '+b.credit.short:'');
+      d.appendChild(info);
+    }
+    box.appendChild(d);
+  });
+}
+$('addP').onclick=function(){blocks.push({type:'p',text:''});renderBlocks()};
+$('addImg').onclick=function(){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=function(){ if(inp.files[0]) addImageFile(inp.files[0]) };
+  inp.click();
+};
+function readFile(f){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onload=function(){
+      var bytes=new Uint8Array(fr.result);
+      res({name:f.name,mime:f.type,bytes:bytes,preview:URL.createObjectURL(f)});
+    };
+    fr.onerror=rej; fr.readAsArrayBuffer(f);
+  });
+}
+function addImageFile(f){
+  if(!/^image\//.test(f.type)){alert('That is not an image.');return}
+  if(f.size>25*1024*1024){alert('That image is over 25 MB. Please use a smaller file.');return}
+  readFile(f).then(function(o){blocks.push({type:'img',name:o.name,mime:o.mime,bytes:o.bytes,preview:o.preview});renderBlocks()});
+}
+$('heroInput').onchange=function(){
+  var f=this.files[0]; if(!f)return;
+  readFile(f).then(function(o){hero=o;$('heroInfo').textContent='Cover: '+o.name+' · '+Math.round(o.bytes.length/1024)+' KB'});
+};
+
+/* ---------- suggested images (Wikimedia Commons) ---------- */
+function commonsSearch(q){
+  var u=new URL('https://commons.wikimedia.org/w/api.php');
+  u.search=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',
+    gsrsearch:q+' filetype:bitmap',gsrnamespace:'6',gsrlimit:'14',
+    prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiurlwidth:'400'}).toString();
+  return fetch(u.toString()).then(function(r){return r.json()}).then(function(j){
+    var pages=(j.query&&j.query.pages)||{};
+    return Object.keys(pages).map(function(k){
+      var p=pages[k], ii=p.imageinfo&&p.imageinfo[0]; if(!ii)return null;
+      var md=ii.extmetadata||{}, f=function(n){return (md[n]&&md[n].value)||''};
+      var lic=f('LicenseShortName').trim(), licUrl=f('LicenseUrl');
+      var artist=f('Artist').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+      var ok=/^(cc0|public domain|pd|cc by(-sa)?( \d(\.\d)?)?)/i.test(lic) && !/\b(nc|nd)\b/i.test(lic);
+      return {title:p.title.replace(/^File:/,''),full:ii.url,thumb:ii.thumburl,w:ii.width,h:ii.height,
+        mime:ii.mime,size:ii.size,lic:lic,licUrl:licUrl,artist:artist,
+        page:'https://commons.wikimedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),ok:ok};
+    }).filter(function(x){return x&&x.ok&&/^image\/(jpeg|png|webp)$/.test(x.mime)});
+  });
+}
+function renderResults(list){
+  var box=$('results'); box.innerHTML='';
+  if(!list.length){box.innerHTML='<p class="hint">Nothing suitable came back. Try other words.</p>';return}
+  list.forEach(function(r){
+    var d=document.createElement('div'); d.className='res';
+    var im=document.createElement('img'); im.src=r.thumb; im.alt=''; im.loading='lazy'; d.appendChild(im);
+    var meta=document.createElement('div'); meta.className='meta';
+    meta.innerHTML='<b>'+esc(r.title)+'</b>'+esc(r.lic||'licence not stated')+' · '+
+      (r.artist?esc(r.artist)+' · ':'')+esc(r.w+'×'+r.h)+' · Wikimedia Commons';
+    d.appendChild(meta);
+    var acts=document.createElement('div'); acts.className='acts';
+    var add=document.createElement('button'); add.className='btn small'; add.textContent='Add to body';
+    add.onclick=function(){pickSuggestion(r,add)};
+    var cov=document.createElement('button'); cov.className='btn ghost small'; cov.textContent='Use as cover';
+    cov.onclick=function(){pickCover(r,cov)};
+    acts.appendChild(add); acts.appendChild(cov); d.appendChild(acts);
+    box.appendChild(d);
+  });
+}
+function creditOf(r){
+  var bits=[];
+  if(r.artist)bits.push(esc(r.artist));
+  bits.push(r.licUrl?'<a href="'+esc(r.licUrl)+'" rel="license noopener" target="_blank">'+esc(r.lic)+'</a>':esc(r.lic));
+  bits.push('<a href="'+esc(r.page)+'" rel="noopener" target="_blank">Wikimedia Commons</a>');
+  return {html:'Image: '+bits.join(' · '),short:(r.artist?r.artist+' · ':'')+r.lic};
+}
+function fetchCommonsBytes(r){
+  var tryUrl=function(u){return fetch(u,{mode:'cors'}).then(function(res){
+    if(!res.ok)throw new Error('HTTP '+res.status); return res.arrayBuffer();})};
+  if(r.size && r.size>12*1024*1024){
+    return tryUrl('https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(r.title.replace(/ /g,'_'))+'?width=2400');
+  }
+  return tryUrl(r.full).catch(function(){
+    return tryUrl('https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(r.title.replace(/ /g,'_')));
+  });
+}
+function pickSuggestion(r,btn){
+  btn.disabled=true; btn.textContent='Fetching…';
+  fetchCommonsBytes(r).then(function(buf){
+    var bytes=new Uint8Array(buf);
+    blocks.push({type:'img',name:r.title,mime:r.mime,bytes:bytes,
+      preview:URL.createObjectURL(new Blob([bytes],{type:r.mime})),
+      credit:creditOf(r),srcUrl:r.page});
+    renderBlocks(); btn.textContent='Added ✓';
+    setTimeout(function(){btn.disabled=false;btn.textContent='Add to body'},1500);
+  }).catch(function(e){btn.disabled=false;btn.textContent='Add to body';alert('Could not fetch that image: '+e.message)});
+}
+function pickCover(r,btn){
+  btn.disabled=true; btn.textContent='Fetching…';
+  fetchCommonsBytes(r).then(function(buf){
+    var bytes=new Uint8Array(buf);
+    hero={name:r.title,mime:r.mime,bytes:bytes,preview:URL.createObjectURL(new Blob([bytes],{type:r.mime})),credit:creditOf(r)};
+    $('heroInfo').textContent='Cover: '+r.title+' · '+Math.round(bytes.length/1024)+' KB · '+r.lic;
+    btn.textContent='Set ✓';
+  }).catch(function(e){alert('Could not fetch that image: '+e.message);btn.textContent='Use as cover'})
+    .then(function(){btn.disabled=false});
+}
+$('searchBtn').onclick=function(){
+  var q=($('q').value||$('title').value||'').trim();
+  if(!q){$('results').innerHTML='<p class="hint">Type what the piece is about.</p>';return}
+  $('results').innerHTML='<p class="hint">Searching…</p>';
+  commonsSearch(q).then(renderResults).catch(function(e){
+    $('results').innerHTML='<p class="hint">Search failed: '+esc(e.message)+'</p>';
+  });
+};
+
+/* ---------- GitHub ---------- */
+function gh(path,opts){
+  opts=opts||{};
+  var h={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
+  if(opts.body)h['Content-Type']='application/json';
+  return fetch(API+path,{method:opts.method||'GET',headers:h,body:opts.body?JSON.stringify(opts.body):undefined})
+    .then(function(r){
+      return r.text().then(function(t){
+        var j=null; try{j=t?JSON.parse(t):null}catch(e){}
+        if(!r.ok){var m=(j&&j.message)||t||('HTTP '+r.status);
+          if(r.status===401||r.status===403)m+=' — check the key has Contents: Read and write on this repo.';
+          throw new Error(m)}
+        return j;
+      });
+    });
+}
+function getFile(path){
+  return gh('/contents/'+path+'?ref='+BRANCH).then(function(j){return {path:path,sha:j.sha,text:unb64str(j.content)}});
+}
+
+/* ---------- page assembly ---------- */
+function partsOf(indexHtml){
+  var style=(indexHtml.match(/<style>[\s\S]*?<\/style>/)||[''])[0];
+  var header=(indexHtml.match(/<header[\s\S]*?<\/header>/)||[''])[0];
+  var footer=(indexHtml.match(/<footer[\s\S]*?<\/footer>/)||[''])[0];
+  var js=(indexHtml.match(/<script>[\s\S]*?<\/script>/)||[''])[0];
+  return {style:style,header:header,footer:footer,js:js};
+}
+function bodyHtml(list){
+  var out='';
+  list.forEach(function(b){
+    if(b.type==='p'){
+      var t=b.text.trim(); if(!t)return;
+      out+='<p>'+esc(t).replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')+'</p>';
+    }else{
+      out+='<figure class="inline"><img src="'+b.srcPath+'" alt="">'+
+        (b.credit?'<figcaption style="font:400 13px/1.5 \'Open Sans\',sans-serif;color:#6a6a63;margin-top:10px">'+b.credit.html+'</figcaption>':'')+
+        '</figure>';
+    }
+  });
+  return out;
+}
+function heroHtml(src,title){
+  return '<section class="hero full"><div class="grid one"><figure><img src="'+src+'" alt=""></figure></div>'+
+    '<div class="veil"></div><div class="hin"><h1>'+esc(title)+'</h1><div class="rule"></div></div></section>';
+}
+function addNav(html,section,slug,title){
+  var label=section==='analogy'?'Analogy':'Reminiscence';
+  var marker='<a href="'+section+'.html">'+label+'</a>';
+  var i=html.indexOf(marker); if(i<0)return null;
+  var m=html.indexOf('<div class="menu">',i); if(m<0)return null;
+  var end=html.indexOf('</div>',m); if(end<0)return null;
+  if(html.slice(m,end).indexOf('href="'+slug+'.html"')>=0)return html;
+  return html.slice(0,end)+'<a href="'+slug+'.html">'+esc(title)+'</a>'+html.slice(end);
+}
+function addRow(html,slug,title,cover){
+  var key='<main class="list">';
+  var i=html.indexOf(key); if(i<0)return null;
+  if(html.indexOf('href="'+slug+'.html"')>=0)return html;
+  var at=i+key.length;
+  var row='<a class="row" href="'+slug+'.html"><span class="thumb"><img src="'+cover+'" alt=""></span><span class="bar">'+esc(title)+'</span></a>';
+  return html.slice(0,at)+row+html.slice(at);
+}
+
+/* ---------- publish ---------- */
+function buildPage(indexHtml,title,body,cover){
+  var p=partsOf(indexHtml);
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>'+esc(title)+'</title>'+
+    '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'+
+    '<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">'+
+    p.style+'</head><body>'+p.header+heroHtml(cover,title)+'<article class="art">'+body+'</article>'+p.footer+p.js+'</body></html>';
+}
+
+$('previewBtn').onclick=function(){
+  var title=$('title').value.trim()||'Untitled';
+  var list=blocks.map(function(b){return b});
+  list.forEach(function(b,i){ if(b.type==='img'&&!b.srcPath) b.srcPath=b.preview });
+  getFile('index.html').then(function(f){
+    var html=buildPage(f.text,title,bodyHtml(list),hero?hero.preview:(list.filter(function(b){return b.type==='img'})[0]||{}).srcPath||'img/batsman.png');
+    var w=window.open('','_blank');
+    w.document.open(); w.document.write(html); w.document.close();
+  }).catch(function(e){alert('Preview failed: '+e.message)});
+};
+
+$('publishBtn').onclick=function(){
+  if(busy)return;
+  var title=$('title').value.trim();
+  var section=$('section').value;
+  var slug=($('slug').value.trim()||slugify(title));
+  if(!title){alert('Give the piece a title.');return}
+  if(!slug){alert('That title makes an empty address. Add one by hand.');return}
+  if(!/^[a-z0-9-]+$/.test(slug)){alert('The address can use lower-case letters, numbers and dashes only.');return}
+  var texts=blocks.filter(function(b){return b.type==='p'&&b.text.trim()});
+  if(!texts.length){alert('Write something in the body first.');return}
+  busy=true; $('publishBtn').disabled=true; clearLog();
+  var cover=hero;
+  var imgs=blocks.filter(function(b){return b.type==='img'});
+  var n=0;
+  imgs.forEach(function(b){b.srcPath='img/uploads/'+slug+'-'+(++n)+'.'+extOf(b.name,b.mime)});
+  if(cover)cover.srcPath='img/uploads/'+slug+'-cover.'+extOf(cover.name,cover.mime);
+  var firstImg=imgs[0]?imgs[0].srcPath:null;
+  var coverSrc=cover?cover.srcPath:(firstImg||(section==='analogy'?'img/ship.png':'img/sa-sl.png'));
+  say('Building the page…');
+
+  var tree, parentSha;
+  getFile('index.html').then(function(f){
+    var page=buildPage(f.text,title,bodyHtml(blocks),coverSrc);
+    return {index:f, page:page};
+  }).then(function(o){
+    say('Reading the site…');
+    return gh('/git/ref/heads/'+BRANCH).then(function(ref){
+      parentSha=ref.object.sha;
+      return gh('/git/commits/'+parentSha);
+    }).then(function(c){
+      tree=c.tree.sha;
+      return gh('/git/trees/'+tree+'?recursive=1');
+    }).then(function(t){
+      var files=t.tree.filter(function(e){return e.type==='blob'&&e.path.indexOf('/')<0&&/\.html$/.test(e.path)}).map(function(e){return e.path});
+      var landing=section+'.html';
+      if(files.indexOf(landing)<0)files.push(landing);
+      return Promise.all(files.map(function(p){
+        return getFile(p).then(function(f){return f}).catch(function(){return null});
+      })).then(function(list){
+        var changes={};
+        var isUpdate=false;
+        list.forEach(function(f){
+          if(!f)return;
+          if(f.path===slug+'.html')isUpdate=true;
+        });
+        // nav on every page
+        list.forEach(function(f){
+          if(!f)return;
+          var out=addNav(f.text,section,slug,title);
+          if(out&&out!==f.text)changes[f.path]=out;
+        });
+        // the new page itself carries the nav too
+        var newPage=addNav(o.page,section,slug,title)||o.page;
+        if(isUpdate){
+          say('That page already exists — updating its text and images.');
+        }
+        changes[slug+'.html']=newPage;
+        // landing row
+        if(!isUpdate){
+          var land=list.filter(function(f){return f&&f.path===landing})[0];
+          if(land){
+            var row=addRow(land.text,slug,title,coverSrc);
+            if(row&&row!==land.text)changes[landing]=row;
+          }
+        }
+        return {changes:changes,isUpdate:isUpdate};
+      });
+    });
+  }).then(function(o){
+    var changes=o.changes;
+    var paths=Object.keys(changes);
+    say('Committing '+paths.length+' file'+(paths.length===1?'':'s')+'…');
+    var blobs=[];
+    paths.forEach(function(p){blobs.push({path:p,content:b64str(changes[p])})});
+    if(cover)blobs.push({path:cover.srcPath,content:b64bytes(cover.bytes)});
+    imgs.forEach(function(b){blobs.push({path:b.srcPath,content:b64bytes(b.bytes)})});
+    return blobs.reduce(function(chain,b){
+      return chain.then(function(acc){
+        return gh('/git/blobs',{method:'POST',body:{content:b.content,encoding:'base64'}})
+          .then(function(r){acc.push({path:b.path,mode:'100644',type:'blob',sha:r.sha});return acc});
+      });
+    },Promise.resolve([])).then(function(entries){
+      return gh('/git/trees',{method:'POST',body:{base_tree:tree,tree:entries}});
+    }).then(function(tr){
+      return gh('/git/commits',{method:'POST',body:{
+        message:(o.isUpdate?'Update page: ':'New page: ')+title,
+        tree:tr.sha,parents:[parentSha]}});
+    }).then(function(c){
+      return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:{sha:c.sha,force:false}})
+        .then(function(){return c.sha});
+    });
+  }).then(function(sha){
+    say('Committed '+sha.slice(0,7)+'. Waiting for the site to build…');
+    var url='/'+slug+'.html';
+    var started=Date.now();
+    return new Promise(function(res){
+      var tick=function(){
+        fetch(url+'?v='+Date.now(),{method:'GET',cache:'no-store'}).then(function(r){
+          if(r.ok){res({sha:sha,url:url})}
+          else if(Date.now()-started>240000){res({sha:sha,url:url,slow:true})}
+          else setTimeout(tick,5000);
+        }).catch(function(){
+          if(Date.now()-started>240000){res({sha:sha,url:url,slow:true})}else setTimeout(tick,5000);
+        });
+      };
+      setTimeout(tick,8000);
+    });
+  }).then(function(r){
+    if(r.slow){say('It is committed but the page is not answering yet. It usually appears within a minute or two: '+r.url)}
+    else{say('Live: '+location.origin+r.url)}
+    var a=document.createElement('a'); a.href=r.url; a.target='_blank'; a.textContent='Open the page →';
+    a.style.cssText='display:inline-block;margin-top:10px;color:#fff;text-decoration:underline';
+    $('log').appendChild(document.createElement('br')); $('log').appendChild(a);
+    busy=false; $('publishBtn').disabled=false;
+  }).catch(function(e){
+    say('Stopped: '+e.message);
+    busy=false; $('publishBtn').disabled=false;
+  });
+};
+
+/* ---------- start ---------- */
+showGate();
+})();
+</script>
+</body>
+</html>
