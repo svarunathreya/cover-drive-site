@@ -271,6 +271,17 @@ $('passBtn').onclick=function(){
     .catch(function(){alert('The current passcode was not right.')});
 };
 
+/* ---------- Enter does the obvious thing ---------- */
+function onEnter(el,fn){
+  if(!el)return;
+  el.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.keyCode===13){ e.preventDefault(); fn(); }
+  });
+}
+onEnter($('pass'),function(){$('doUnlock').click()});
+['token','pass1','pass2'].forEach(function(id){onEnter($(id),function(){$('doSetup').click()})});
+onEnter($('q'),function(){$('searchBtn').click()});
+
 /* ---------- blocks ---------- */
 function renderBlocks(){
   var box=$('blocks'); box.innerHTML='';
