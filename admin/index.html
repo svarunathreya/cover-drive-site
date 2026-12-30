@@ -267,6 +267,7 @@ function renderBlocks(){
         var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1];
         if((b.width||'column')===o[0])op.selected=true; wid.appendChild(op);
       });
+      wid.setAttribute('data-block',i);
       wid.onchange=function(){b.width=wid.value};
       head.insertBefore(wid, sp);
       var img=document.createElement('img'); img.src=b.preview; d.appendChild(img);
@@ -481,6 +482,11 @@ $('publishBtn').onclick=function(){
   if(!/^[a-z0-9-]+$/.test(slug)){alert('The address can use lower-case letters, numbers and dashes only.');return}
   var texts=blocks.filter(function(b){return b.type==='p'&&b.text.trim()});
   if(!texts.length){alert('Write something in the body first.');return}
+  // what the screen shows is what gets published
+  Array.prototype.forEach.call(document.querySelectorAll('#blocks select[data-block]'),function(sel){
+    var i=parseInt(sel.getAttribute('data-block'),10);
+    if(blocks[i]&&blocks[i].type==='img')blocks[i].width=sel.value;
+  });
   busy=true; $('publishBtn').disabled=true; clearLog();
   var cover=hero;
   var imgs=blocks.filter(function(b){return b.type==='img'});
