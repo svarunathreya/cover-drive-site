@@ -641,7 +641,7 @@ function removePiece(sec,p){
     var imgs=[], re=/src="(img\/uploads\/[^"]+)"/g, m;
     while((m=re.exec(f.text))) if(imgs.indexOf(m[1])<0) imgs.push(m[1]);
     return collect().then(function(list){
-      var others=list.filter(function(x){return x.path!==p.slug+'.html'}).map(function(x){return x.text}).join('\n');
+      var others=list.filter(function(x){return x.path!==p.slug+'.html'&&x.path!==sec.key+'.html'}).map(function(x){return x.text}).join('\n');
       var orphan=imgs.filter(function(src){return others.indexOf(src)<0});
       var html='<p><b>'+esc(p.title)+'</b> will be removed from <b>'+esc(sec.label)+'</b>, along with:</p>'+
         '<ul><li>the page <b>/'+p.slug+'.html</b></li>'+
