@@ -55,6 +55,11 @@ input[type=file]{margin-top:8px;font-size:14px}
 .res .meta b{display:block;font-size:12px;color:#212121;font-weight:600;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .res .acts{display:flex;gap:6px;padding:0 9px 9px}
 .res .acts .btn{padding:5px 8px;font-size:12px}
+.sec{border:1px solid #e2ded2;border-radius:4px;padding:10px 12px;margin:0 0 10px;background:#fcfbf7}
+.sechead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sechead .spacer,.piecerow .spacer{flex:1}
+.piecerow{display:flex;align-items:center;gap:8px;font-size:13px;color:#55554f;padding:5px 0 0 2px}
+.piecerow select{width:auto;margin:0;padding:3px 6px;font-size:12px}
 .hidden{display:none !important}
 </style>
 </head>
@@ -98,6 +103,15 @@ input[type=file]{margin-top:8px;font-size:14px}
     <button id="publishBtn" class="btn small red">Publish</button>
     <button id="passBtn" class="btn ghost small">Change passcode</button>
     <button id="lockBtn" class="btn ghost small">Lock</button>
+  </div>
+
+  <div class="card" style="margin:0 0 20px">
+    <div class="bar" style="margin:0 0 12px">
+      <h1 style="font-size:17px">Sections</h1>
+      <span class="spacer"></span>
+      <button id="newSec" class="btn small">+ New section</button>
+    </div>
+    <div id="secList"></div>
   </div>
 
   <div class="grid2">
@@ -147,6 +161,7 @@ var OWNER='svarunathreya', REPO='cover-drive-site', BRANCH='main';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
 var STORE='cd_admin_v1';
 var token=null, blocks=[{type:'p',text:''}], hero=null, busy=false;
+var SECTIONS={sections:[]};
 
 /* ---------- small helpers ---------- */
 function $(id){return document.getElementById(id)}
@@ -206,6 +221,7 @@ function showGate(){
 function openApp(){
   $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
   if(!$('blocks').childNodes.length){renderBlocks()}
+  loadSections().catch(function(e){$('log').classList.add('on');$('log').textContent='Could not read sections.json: '+e.message});
 }
 $('doSetup').onclick=function(){
   var t=$('token').value.trim(), p1=$('pass1').value, p2=$('pass2').value;
@@ -424,25 +440,45 @@ function heroHtml(src,title){
   return '<section class="hero full"><div class="grid one"><figure><img src="'+src+'" alt=""></figure></div>'+
     '<div class="veil"></div><div class="hin"><h1>'+esc(title)+'</h1><div class="rule"></div></div></section>';
 }
-function addNav(html,section,slug,title){
-  var label=section==='analogy'?'Analogy':'Reminiscence';
-  var marker='<a href="'+section+'.html">'+label+'</a>';
-  var i=html.indexOf(marker); if(i<0)return null;
-  var m=html.indexOf('<div class="menu">',i); if(m<0)return null;
-  var end=html.indexOf('</div>',m); if(end<0)return null;
-  if(html.slice(m,end).indexOf('href="'+slug+'.html"')>=0)return html;
-  return html.slice(0,end)+'<a href="'+slug+'.html">'+esc(title)+'</a>'+html.slice(end);
+var CARET='<svg width="8" height="5" viewBox="0 0 8 5" aria-hidden="true"><path d="M1 1l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+function activeKeyFor(base){
+  var i,j;
+  for(i=0;i<SECTIONS.sections.length;i++)if(SECTIONS.sections[i].key===base)return base;
+  for(i=0;i<SECTIONS.sections.length;i++){
+    var ps=SECTIONS.sections[i].pieces;
+    for(j=0;j<ps.length;j++)if(ps[j].slug===base)return SECTIONS.sections[i].key;
+  }
+  return base==='contact'?'contact':'';
 }
-function addRow(html,slug,title,cover){
-  var key='<main class="list">';
-  var i=html.indexOf(key); if(i<0)return null;
-  if(html.indexOf('href="'+slug+'.html"')>=0)return html;
-  var at=i+key.length;
-  var row='<a class="row" href="'+slug+'.html"><span class="thumb"><img src="'+cover+'" alt=""></span><span class="bar">'+esc(title)+'</span></a>';
-  return html.slice(0,at)+row+html.slice(at);
+function navHtml(active){
+  var out='<nav class="nav">';
+  SECTIONS.sections.forEach(function(s){
+    var on=s.key===active?' on':'';
+    var items=s.pieces.map(function(p){return '<a href="'+p.slug+'.html">'+esc(p.title)+'</a>'}).join('');
+    out+='<div class="it m'+on+'"><a href="'+s.key+'.html">'+esc(s.label)+'</a>'+
+      '<button type="button" class="cr" aria-expanded="false" aria-label="'+esc(s.label)+' articles">'+CARET+'</button>'+
+      '<div class="menu">'+items+'</div></div>';
+  });
+  out+='<div class="it'+(active==='contact'?' on':'')+'"><a href="contact.html">Contact</a></div></nav>';
+  return out;
 }
-
-/* ---------- publish ---------- */
+function rebuildLanding(indexText,s){
+  var t=indexText;
+  t=t.replace(/<title>[\s\S]*?<\/title>/,'<title>'+esc(s.label)+'</title>');
+  t=t.replace(/<nav class="nav">[\s\S]*?<\/nav>/,navHtml(s.key));
+  var a=t.indexOf('</header>')+'</header>'.length;
+  var b=t.lastIndexOf('<footer');
+  if(a<0||b<0)return t;
+  var thumbs=s.pieces.slice(0,3).map(function(p){return p.thumb});
+  while(thumbs.length<3)thumbs.push('img/batsman.png');
+  var hero='<section class="hero short"><div class="grid row3">'+
+    thumbs.map(function(x){return '<figure><img src="'+x+'" alt=""></figure>'}).join('')+
+    '</div><div class="veil"></div><div class="hin"><h1>'+esc(s.line1)+'<br>'+esc(s.label)+'</h1><div class="rule"></div></div></section>';
+  var rows=s.pieces.map(function(p){
+    return '<a class="row" href="'+p.slug+'.html"><span class="thumb"><img src="'+p.thumb+'" alt=""></span><span class="bar">'+esc(p.title)+'</span></a>';
+  }).join('');
+  return t.slice(0,a)+hero+'<main class="list">'+rows+'</main>'+t.slice(b);
+}
 function buildPage(indexHtml,title,body,cover){
   var p=partsOf(indexHtml);
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
@@ -452,12 +488,180 @@ function buildPage(indexHtml,title,body,cover){
     p.style+'</head><body>'+p.header+heroHtml(cover,title)+'<article class="art">'+body+'</article>'+p.footer+p.js+'</body></html>';
 }
 
+/* ---------- commit ---------- */
+var PARENT=null, TREE=null;
+function collect(){
+  return gh('/git/ref/heads/'+BRANCH).then(function(ref){PARENT=ref.object.sha;return gh('/git/commits/'+PARENT)})
+    .then(function(c){TREE=c.tree.sha;return gh('/git/trees/'+TREE+'?recursive=1')})
+    .then(function(t){
+      var files=t.tree.filter(function(e){return e.type==='blob'&&e.path.indexOf('/')<0&&/\.html$/.test(e.path)}).map(function(e){return e.path});
+      return Promise.all(files.map(function(p){return getFile(p).catch(function(){return null})}))
+        .then(function(list){return list.filter(Boolean)});
+    });
+}
+function syncChanges(list){
+  var changes={}, indexF=null;
+  list.forEach(function(f){ if(f.path==='index.html')indexF=f; });
+  list.forEach(function(f){
+    var base=f.path.replace(/\.html$/,'');
+    var out=f.text.replace(/<nav class="nav">[\s\S]*?<\/nav>/,navHtml(activeKeyFor(base)));
+    if(out!==f.text)changes[f.path]=out;
+  });
+  if(indexF){
+    SECTIONS.sections.forEach(function(s){
+      var page=rebuildLanding(indexF.text,s);
+      var cur=list.filter(function(f){return f.path===s.key+'.html'})[0];
+      if(!cur||cur.text!==page)changes[s.key+'.html']=page;
+    });
+  }
+  return changes;
+}
+function commitAll(extra,blobs,message){
+  return collect().then(function(list){
+    var changes=syncChanges(list);
+    Object.keys(extra||{}).forEach(function(k){changes[k]=extra[k]});
+    changes['sections.json']=JSON.stringify(SECTIONS,null,2)+'\n';
+    var paths=Object.keys(changes);
+    say('Committing '+paths.length+' file'+(paths.length===1?'':'s')+'…');
+    return paths.reduce(function(chain,p){
+      return chain.then(function(acc){
+        if(changes[p]===null){acc.push({path:p,mode:'100644',type:'blob',sha:null});return acc}
+        return gh('/git/blobs',{method:'POST',body:{content:b64str(changes[p]),encoding:'base64'}})
+          .then(function(r){acc.push({path:p,mode:'100644',type:'blob',sha:r.sha});return acc});
+      });
+    },Promise.resolve([])).then(function(entries){
+      return (blobs||[]).reduce(function(ch,b){return ch.then(function(acc){
+        return gh('/git/blobs',{method:'POST',body:{content:b.content,encoding:'base64'}})
+          .then(function(r){acc.push({path:b.path,mode:'100644',type:'blob',sha:r.sha});return acc});
+      })},Promise.resolve(entries));
+    }).then(function(entries){
+      return gh('/git/trees',{method:'POST',body:{base_tree:TREE,tree:entries}});
+    }).then(function(tr){
+      return gh('/git/commits',{method:'POST',body:{message:message,tree:tr.sha,parents:[PARENT]}});
+    }).then(function(c){
+      return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:{sha:c.sha,force:false}}).then(function(){return c.sha});
+    });
+  });
+}
+function waitLive(url){
+  var started=Date.now();
+  return new Promise(function(res){
+    var tick=function(){
+      fetch(url+'?v='+Date.now(),{method:'GET',cache:'no-store'}).then(function(r){
+        if(r.ok)res({url:url});
+        else if(Date.now()-started>240000)res({url:url,slow:true});
+        else setTimeout(tick,5000);
+      }).catch(function(){ Date.now()-started>240000?res({url:url,slow:true}):setTimeout(tick,5000) });
+    };
+    setTimeout(tick,8000);
+  });
+}
+
+/* ---------- sections ---------- */
+function saveSections(msg,extra){
+  clearLog(); say(msg);
+  return commitAll(extra||{},[],msg).then(function(sha){
+    say('Committed '+sha.slice(0,7)+'. The menu and landing pages are rebuilding.');
+    return waitLive('/');
+  }).then(function(){
+    say('Done. The site is up to date.');
+  }).catch(function(e){ say('Stopped: '+e.message); throw e; });
+}
+function renderSections(){
+  var box=$('secList'); box.innerHTML='';
+  SECTIONS.sections.forEach(function(s,i){
+    var d=document.createElement('div'); d.className='sec';
+    var head=document.createElement('div'); head.className='sechead';
+    var nm=document.createElement('b'); nm.textContent=s.label; head.appendChild(nm);
+    var url=document.createElement('span'); url.className='hint'; url.style.margin='0 0 0 8px'; url.textContent='/'+s.key; head.appendChild(url);
+    var sp=document.createElement('span'); sp.className='spacer'; head.appendChild(sp);
+    var up=document.createElement('button'); up.className='btn ghost small'; up.textContent='↑'; up.disabled=(i===0);
+    up.onclick=function(){var t=SECTIONS.sections[i-1];SECTIONS.sections[i-1]=s;SECTIONS.sections[i]=t;renderSections();saveSections('Moving '+s.label+' up')};
+    head.appendChild(up);
+    var dn=document.createElement('button'); dn.className='btn ghost small'; dn.textContent='↓'; dn.disabled=(i===SECTIONS.sections.length-1);
+    dn.onclick=function(){var t=SECTIONS.sections[i+1];SECTIONS.sections[i+1]=s;SECTIONS.sections[i]=t;renderSections();saveSections('Moving '+s.label+' down')};
+    head.appendChild(dn);
+    var rn=document.createElement('button'); rn.className='btn ghost small'; rn.textContent='Rename';
+    rn.onclick=function(){
+      var v=prompt('Name for this section:',s.label); if(v===null)return;
+      v=v.trim(); if(!v){alert('A section needs a name.');return}
+      s.label=v; var k=prompt('The line above the name on its landing page:',s.line1);
+      if(k!==null&&k.trim())s.line1=k.trim();
+      renderSections(); saveSections('Rename section to '+v);
+    };
+    head.appendChild(rn);
+    var rm=document.createElement('button'); rm.className='btn ghost small'; rm.textContent='Remove';
+    rm.onclick=function(){
+      if(s.pieces.length){
+        alert('“'+s.label+'” still has '+s.pieces.length+' piece'+(s.pieces.length===1?'':'s')+
+          ' in it. Move them to another section first, using the menus below. Nothing was removed.');
+        return;
+      }
+      if(!confirm('Remove the section “'+s.label+'”? Its landing page goes away and it leaves the menu. This can be undone by adding it again.'))return;
+      var extra={}; extra[s.key+'.html']=null;
+      SECTIONS.sections.splice(i,1); renderSections(); fillSectionPicker();
+      saveSections('Remove section '+s.label,extra).catch(function(){});
+    };
+    head.appendChild(rm);
+    d.appendChild(head);
+    s.pieces.forEach(function(p,pi){
+      var row=document.createElement('div'); row.className='piecerow';
+      var t=document.createElement('span'); t.textContent=p.title; row.appendChild(t);
+      var sp2=document.createElement('span'); sp2.className='spacer'; row.appendChild(sp2);
+      var sel=document.createElement('select');
+      var o0=document.createElement('option'); o0.value=''; o0.textContent='Move to…'; sel.appendChild(o0);
+      SECTIONS.sections.forEach(function(o){ if(o===s)return;
+        var op=document.createElement('option'); op.value=o.key; op.textContent=o.label; sel.appendChild(op); });
+      sel.onchange=function(){
+        var dest=SECTIONS.sections.filter(function(x){return x.key===sel.value})[0];
+        if(!dest)return;
+        s.pieces.splice(pi,1); dest.pieces.unshift(p);
+        renderSections(); saveSections('Move “'+p.title+'” to '+dest.label);
+      };
+      row.appendChild(sel);
+      d.appendChild(row);
+    });
+    box.appendChild(d);
+  });
+  if(!SECTIONS.sections.length)box.innerHTML='<p class="hint">No sections yet. Add one.</p>';
+}
+function fillSectionPicker(){
+  var sel=$('section'), keep=sel.value;
+  sel.innerHTML='';
+  SECTIONS.sections.forEach(function(s){
+    var o=document.createElement('option'); o.value=s.key; o.textContent=s.label; sel.appendChild(o);
+  });
+  if(keep&&SECTIONS.sections.some(function(s){return s.key===keep}))sel.value=keep;
+}
+$('newSec').onclick=function(){
+  var name=prompt('Name of the new section:'); if(name===null)return;
+  name=name.trim(); if(!name){alert('A section needs a name.');return}
+  var key=slugify(name);
+  if(!key){alert('That name makes an empty address. Try another.');return}
+  if(SECTIONS.sections.some(function(s){return s.key===key})){alert('There is already a section at /'+key+'.');return}
+  var kicker=prompt('The line above the name on its landing page (for example “Cricket”):','Cricket');
+  var s={key:key,label:name,line1:(kicker&&kicker.trim())||'Cricket',pieces:[]};
+  SECTIONS.sections.push(s); renderSections(); fillSectionPicker();
+  saveSections('New section: '+name).then(function(){
+    say('Landing page: /'+key+'.html');
+  });
+};
+function loadSections(){
+  return getFile('sections.json').then(function(f){
+    SECTIONS=JSON.parse(f.text);
+    renderSections(); fillSectionPicker();
+  });
+}
+
+/* ---------- publish ---------- */
 $('previewBtn').onclick=function(){
   var title=$('title').value.trim()||'Untitled';
+  var section=$('section').value;
   var list=blocks.map(function(b){return b});
-  list.forEach(function(b,i){ if(b.type==='img'&&!b.srcPath) b.srcPath=b.preview });
+  list.forEach(function(b){ if(b.type==='img'&&!b.srcPath) b.srcPath=b.preview });
   getFile('index.html').then(function(f){
     var html=buildPage(f.text,title,bodyHtml(list),hero?hero.preview:(list.filter(function(b){return b.type==='img'})[0]||{}).srcPath||'img/batsman.png');
+    html=html.replace(/<nav class="nav">[\s\S]*?<\/nav>/,navHtml(section));
     var w=window.open('','_blank');
     w.document.open(); w.document.write(html); w.document.close();
   }).catch(function(e){alert('Preview failed: '+e.message)});
@@ -471,6 +675,8 @@ $('publishBtn').onclick=function(){
   if(!title){alert('Give the piece a title.');return}
   if(!slug){alert('That title makes an empty address. Add one by hand.');return}
   if(!/^[a-z0-9-]+$/.test(slug)){alert('The address can use lower-case letters, numbers and dashes only.');return}
+  var sec=SECTIONS.sections.filter(function(s){return s.key===section})[0];
+  if(!sec){alert('Pick a section first.');return}
   var texts=blocks.filter(function(b){return b.type==='p'&&b.text.trim()});
   if(!texts.length){alert('Write something in the body first.');return}
   busy=true; $('publishBtn').disabled=true; clearLog();
@@ -480,100 +686,29 @@ $('publishBtn').onclick=function(){
   imgs.forEach(function(b){b.srcPath='img/uploads/'+slug+'-'+(++n)+'.'+extOf(b.name,b.mime)});
   if(cover)cover.srcPath='img/uploads/'+slug+'-cover.'+extOf(cover.name,cover.mime);
   var firstImg=imgs[0]?imgs[0].srcPath:null;
-  var coverSrc=cover?cover.srcPath:(firstImg||(section==='analogy'?'img/ship.png':'img/sa-sl.png'));
+  var coverSrc=cover?cover.srcPath:(firstImg||(sec.pieces[0]?sec.pieces[0].thumb:'img/batsman.png'));
+  var blobs=[];
+  if(cover)blobs.push({path:cover.srcPath,content:b64bytes(cover.bytes)});
+  imgs.forEach(function(b){blobs.push({path:b.srcPath,content:b64bytes(b.bytes)})});
   say('Building the page…');
-
-  var tree, parentSha;
   getFile('index.html').then(function(f){
     var page=buildPage(f.text,title,bodyHtml(blocks),coverSrc);
-    return {index:f, page:page};
-  }).then(function(o){
-    say('Reading the site…');
-    return gh('/git/ref/heads/'+BRANCH).then(function(ref){
-      parentSha=ref.object.sha;
-      return gh('/git/commits/'+parentSha);
-    }).then(function(c){
-      tree=c.tree.sha;
-      return gh('/git/trees/'+tree+'?recursive=1');
-    }).then(function(t){
-      var files=t.tree.filter(function(e){return e.type==='blob'&&e.path.indexOf('/')<0&&/\.html$/.test(e.path)}).map(function(e){return e.path});
-      var landing=section+'.html';
-      if(files.indexOf(landing)<0)files.push(landing);
-      return Promise.all(files.map(function(p){
-        return getFile(p).then(function(f){return f}).catch(function(){return null});
-      })).then(function(list){
-        var changes={};
-        var isUpdate=false;
-        list.forEach(function(f){
-          if(!f)return;
-          if(f.path===slug+'.html')isUpdate=true;
-        });
-        // nav on every page
-        list.forEach(function(f){
-          if(!f)return;
-          var out=addNav(f.text,section,slug,title);
-          if(out&&out!==f.text)changes[f.path]=out;
-        });
-        // the new page itself carries the nav too
-        var newPage=addNav(o.page,section,slug,title)||o.page;
-        if(isUpdate){
-          say('That page already exists — updating its text and images.');
-        }
-        changes[slug+'.html']=newPage;
-        // landing row
-        if(!isUpdate){
-          var land=list.filter(function(f){return f&&f.path===landing})[0];
-          if(land){
-            var base=changes[landing]||land.text;
-            var row=addRow(base,slug,title,coverSrc);
-            if(row&&row!==base)changes[landing]=row;
-          }
-        }
-        return {changes:changes,isUpdate:isUpdate};
-      });
-    });
-  }).then(function(o){
-    var changes=o.changes;
-    var paths=Object.keys(changes);
-    say('Committing '+paths.length+' file'+(paths.length===1?'':'s')+'…');
-    var blobs=[];
-    paths.forEach(function(p){blobs.push({path:p,content:b64str(changes[p])})});
-    if(cover)blobs.push({path:cover.srcPath,content:b64bytes(cover.bytes)});
-    imgs.forEach(function(b){blobs.push({path:b.srcPath,content:b64bytes(b.bytes)})});
-    return blobs.reduce(function(chain,b){
-      return chain.then(function(acc){
-        return gh('/git/blobs',{method:'POST',body:{content:b.content,encoding:'base64'}})
-          .then(function(r){acc.push({path:b.path,mode:'100644',type:'blob',sha:r.sha});return acc});
-      });
-    },Promise.resolve([])).then(function(entries){
-      return gh('/git/trees',{method:'POST',body:{base_tree:tree,tree:entries}});
-    }).then(function(tr){
-      return gh('/git/commits',{method:'POST',body:{
-        message:(o.isUpdate?'Update page: ':'New page: ')+title,
-        tree:tr.sha,parents:[parentSha]}});
-    }).then(function(c){
-      return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:{sha:c.sha,force:false}})
-        .then(function(){return c.sha});
-    });
-  }).then(function(sha){
-    say('Committed '+sha.slice(0,7)+'. Waiting for the site to build…');
-    var url='/'+slug+'.html';
-    var started=Date.now();
-    return new Promise(function(res){
-      var tick=function(){
-        fetch(url+'?v='+Date.now(),{method:'GET',cache:'no-store'}).then(function(r){
-          if(r.ok){res({sha:sha,url:url})}
-          else if(Date.now()-started>240000){res({sha:sha,url:url,slow:true})}
-          else setTimeout(tick,5000);
-        }).catch(function(){
-          if(Date.now()-started>240000){res({sha:sha,url:url,slow:true})}else setTimeout(tick,5000);
-        });
-      };
-      setTimeout(tick,8000);
+    page=page.replace(/<nav class="nav">[\s\S]*?<\/nav>/,navHtml(section));
+    var isUpdate=sec.pieces.some(function(p){return p.slug===slug});
+    if(isUpdate){
+      sec.pieces.forEach(function(p){ if(p.slug===slug){p.title=title;p.thumb=coverSrc;} });
+      say('That page already exists — updating it.');
+    }else{
+      sec.pieces.unshift({title:title,slug:slug,thumb:coverSrc});
+    }
+    var extra={}; extra[slug+'.html']=page;
+    return commitAll(extra,blobs,(isUpdate?'Update page: ':'New page: ')+title).then(function(sha){
+      say('Committed '+sha.slice(0,7)+'. Waiting for the site to build…');
+      return waitLive('/'+slug+'.html');
     });
   }).then(function(r){
-    if(r.slow){say('It is committed but the page is not answering yet. It usually appears within a minute or two: '+r.url)}
-    else{say('Live: '+location.origin+r.url)}
+    if(r.slow)say('It is committed but the page is not answering yet. It usually appears within a minute or two: '+r.url);
+    else say('Live: '+location.origin+r.url);
     var a=document.createElement('a'); a.href=r.url; a.target='_blank'; a.textContent='Open the page →';
     a.style.cssText='display:inline-block;margin-top:10px;color:#fff;text-decoration:underline';
     $('log').appendChild(document.createElement('br')); $('log').appendChild(a);

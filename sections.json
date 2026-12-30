@@ -1,0 +1,43 @@
+{
+  "sections": [
+    {
+      "key": "analogy",
+      "label": "Analogy",
+      "line1": "Cricket Management",
+      "pieces": [
+        {
+          "title": "Ship Minus Captain",
+          "slug": "ship-minus-captain",
+          "thumb": "img/ship.png"
+        },
+        {
+          "title": "Decoding the Youngsters Formula",
+          "slug": "decoding-the-youngsters-formula",
+          "thumb": "img/decoding.png"
+        },
+        {
+          "title": "Silent Resource Maximum Performance",
+          "slug": "silent-resource-maximum-performance",
+          "thumb": "img/silent.png"
+        }
+      ]
+    },
+    {
+      "key": "reminiscence",
+      "label": "Reminiscence",
+      "line1": "Cricket",
+      "pieces": [
+        {
+          "title": "Sri Lanka v South Africa in CT",
+          "slug": "sri-lanka-v-south-africa-in-ct",
+          "thumb": "img/sa-sl.png"
+        },
+        {
+          "title": "ICC Tournaments Sub Continent Domination??!!",
+          "slug": "icc-tournaments-sub-continent-domination",
+          "thumb": "img/icc.png"
+        }
+      ]
+    }
+  ]
+}
