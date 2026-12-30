@@ -560,7 +560,9 @@ function commitAll(extra,blobs,message){
     var changes=syncChanges(list);
     Object.keys(extra||{}).forEach(function(k){changes[k]=extra[k]});
     changes['sections.json']=JSON.stringify(SECTIONS,null,2)+'\n';
-    var paths=Object.keys(changes);
+    var present={};
+    list.forEach(function(f){present[f.path]=1});
+    var paths=Object.keys(changes).filter(function(p){ return !(changes[p]===null && !present[p]); });
     say('Committing '+paths.length+' file'+(paths.length===1?'':'s')+'…');
     return paths.reduce(function(chain,p){
       return chain.then(function(acc){
