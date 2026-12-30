@@ -38,12 +38,6 @@
           "thumb": "img/icc.png"
         }
       ]
-    },
-    {
-      "key": "test-section",
-      "label": "Test Section",
-      "line1": "Cricket",
-      "pieces": []
     }
   ]
 }
