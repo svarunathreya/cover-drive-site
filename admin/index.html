@@ -501,13 +501,13 @@ function rebuildLanding(indexText,s){
   var a=t.indexOf('</header>')+'</header>'.length;
   var b=t.lastIndexOf('<footer');
   if(a<0||b<0)return t;
-  var thumbs=s.pieces.slice(0,3).map(function(p){return p.thumb});
+  var thumbs=s.pieces.filter(function(p){return !!p.thumb}).slice(0,3).map(function(p){return p.thumb});
   while(thumbs.length<3)thumbs.push('img/batsman.png');
   var hero='<section class="hero short"><div class="grid row3">'+
     thumbs.map(function(x){return '<figure><img src="'+x+'" alt=""></figure>'}).join('')+
     '</div><div class="veil"></div><div class="hin"><h1>'+esc(s.line1)+'<br>'+esc(s.label)+'</h1><div class="rule"></div></div></section>';
   var rows=s.pieces.map(function(p){
-    return '<a class="row" href="'+p.slug+'.html"><span class="thumb"><img src="'+p.thumb+'" alt=""></span><span class="bar">'+esc(p.title)+'</span></a>';
+    return '<a class="row" href="'+p.slug+'.html"><span class="thumb"><img src="'+(p.thumb||'img/batsman.png')+'" alt=""></span><span class="bar">'+esc(p.title)+'</span></a>';
   }).join('');
   return t.slice(0,a)+hero+'<main class="list">'+rows+'</main>'+t.slice(b);
 }
@@ -784,6 +784,7 @@ $('publishBtn').onclick=function(){
   if(cover)cover.srcPath='img/uploads/'+slug+'-cover.'+extOf(cover.name,cover.mime);
   var firstImg=imgs[0]?imgs[0].srcPath:null;
   var coverSrc=cover?cover.srcPath:(firstImg||(sec.pieces[0]?sec.pieces[0].thumb:'img/batsman.png'));
+  var ownPic=cover?cover.srcPath:firstImg;
   var blobs=[];
   if(cover)blobs.push({path:cover.srcPath,content:b64bytes(cover.bytes)});
   imgs.forEach(function(b){blobs.push({path:b.srcPath,content:b64bytes(b.bytes)})});
@@ -793,11 +794,12 @@ $('publishBtn').onclick=function(){
     page=page.replace(/<nav class="nav">[\s\S]*?<\/nav>/,navHtml(section));
     var isUpdate=sec.pieces.some(function(p){return p.slug===slug});
     if(isUpdate){
-      sec.pieces.forEach(function(p){ if(p.slug===slug){p.title=title;p.thumb=coverSrc;} });
+      sec.pieces.forEach(function(p){ if(p.slug===slug){p.title=title;p.thumb=ownPic||p.thumb;} });
       say('That page already exists — updating it.');
     }else{
-      sec.pieces.unshift({title:title,slug:slug,thumb:coverSrc});
+      sec.pieces.unshift({title:title,slug:slug,thumb:ownPic});
     }
+    renderSections();
     var extra={}; extra[slug+'.html']=page;
     return commitAll(extra,blobs,(isUpdate?'Update page: ':'New page: ')+title).then(function(sha){
       say('Committed '+sha.slice(0,7)+'. Waiting for the site to build…');
