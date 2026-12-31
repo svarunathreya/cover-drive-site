@@ -3,6 +3,35 @@
    The admin panel writes that block; this file only reads it. */
 (function () {
   'use strict';
+  function collapseIfUnfilled(box, ins) {
+    var done = false;
+    function check() {
+      if (done || !box.parentNode) return;
+      if (ins.getAttribute('data-ad-status') === 'unfilled') {
+        done = true;
+        if (observer) observer.disconnect();
+        clearInterval(timer);
+        box.parentNode.removeChild(box);
+      }
+    }
+    /* a slot that renders an ad always carries an iframe; one that never
+       produces an iframe by seven seconds is not going to, so it goes too */
+    var started = Date.now(), observer = null, timer = setInterval(check, 400);
+    if (window.MutationObserver) {
+      observer = new MutationObserver(check);
+      observer.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+    }
+    function stop() { clearInterval(timer); if (observer) observer.disconnect(); }
+    function checkEmpty() {
+      if (done || !box.parentNode) { stop(); return; }
+      if (Date.now() - started > 7000 && !ins.querySelector('iframe')) {
+        done = true; stop(); box.parentNode.removeChild(box);
+      } else if (Date.now() - started > 25000) stop();
+    }
+    var empty = setInterval(checkEmpty, 500);
+    check();
+  }
+
   var LOADER = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
   var art = document.querySelector('article.art');
   if (!art || !window.fetch || !document.head) return;
@@ -50,6 +79,11 @@
         box.appendChild(ins);
         p.parentNode.insertBefore(box, p.nextSibling);
         (window.adsbygoogle = window.adsbygoogle || []).push({});
+
+        /* An unfilled slot holds 280px of blank paper. Until the site is
+           approved Google returns unfilled, so drop the box rather than leave
+           a hole in the article. A filled slot is left exactly as it is. */
+        collapseIfUnfilled(box, ins);
       });
     })
     .catch(function () { /* no settings, no ads, no noise */ });
