@@ -141,6 +141,9 @@ input[type=file]{margin-top:8px;font-size:14px}
   <div class="grid2">
     <div class="card">
       <label>Title <input id="title" type="text" placeholder="Sri Lanka v South Africa in CT"></label>
+      <label>Meta description <textarea id="description" maxlength="250" rows="2" placeholder="Leave blank to use the first sentence of the first paragraph"></textarea></label>
+      <p class="hint">One honest sentence from the article. If blank, the first sentence of the first paragraph is used.</p>
+      <label>Author (optional) <input id="author" type="text" placeholder="Leave blank if the author is not known"></label>
       <div class="two">
         <label>Section
           <select id="section">
@@ -257,7 +260,7 @@ function showGate(){
 function openApp(){
   $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
   if(!$('blocks').childNodes.length){renderBlocks()}
-  loadSections().catch(function(e){$('log').classList.add('on');$('log').textContent='Could not read sections.json: '+e.message});
+  loadSections().catch(function(e){$('log').classList.add('on');$('log').textContent='Could not load sections or the article template: '+e.message});
 }
 $('doSetup').onclick=function(){
   var t=$('token').value.trim(), p1=$('pass1').value, p2=$('pass2').value;
@@ -844,11 +847,19 @@ $('publishBtn').onclick=function(){
     var page=buildPage(f.text,title,bodyHtml(blocks),coverSrc);
     page=page.replace(/<nav class="nav">[\s\S]*?<\/nav>/,navHtml(section));
     var isUpdate=sec.pieces.some(function(p){return p.slug===slug});
+    var meta=LAST_BUILD_META||{};
     if(isUpdate){
-      sec.pieces.forEach(function(p){ if(p.slug===slug){p.title=title;p.thumb=ownPic||p.thumb;} });
+      sec.pieces.forEach(function(p){ if(p.slug===slug){
+        p.title=title;p.thumb=ownPic||p.thumb;p.description=meta.description;
+        p.datePublished=meta.datePublished;p.dateModified=meta.dateModified;p.image=meta.image||p.image;
+        if(meta.author)p.author=meta.author;else delete p.author;
+      }});
       say('That page already exists — updating it.');
     }else{
-      sec.pieces.unshift({title:title,slug:slug,thumb:ownPic});
+      var piece={title:title,slug:slug,thumb:ownPic,description:meta.description,
+        datePublished:meta.datePublished,dateModified:meta.dateModified,image:meta.image};
+      if(meta.author)piece.author=meta.author;
+      sec.pieces.unshift(piece);
     }
     renderSections();
     var extra={}; extra[slug+'.html']=page;
@@ -868,6 +879,127 @@ $('publishBtn').onclick=function(){
     busy=false; $('publishBtn').disabled=false;
   });
 };
+
+/* ---------- shared page metadata and article template ---------- */
+var ARTICLE_TEMPLATE='';
+var LAST_BUILD_META=null;
+var ARTICLE_TEMPLATE_PATH='.github/article-template.html';
+var SITE_ROOT='https://varunathreya.com/';
+function todayISO(){
+  var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Calcutta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  var out={}; parts.forEach(function(p){out[p.type]=p.value});
+  return out.year+'-'+out.month+'-'+out.day;
+}
+function pieceForSlug(slug){
+  var found=null;
+  (SECTIONS.sections||[]).forEach(function(s){(s.pieces||[]).forEach(function(p){if(p.slug===slug)found=p;})});
+  return found;
+}
+function firstSentenceFromBlocks(list){
+  var first=(list||[]).filter(function(b){return b.type==='p'&&b.text&&b.text.trim()})[0];
+  if(!first)return '';
+  var text=String(first.text).replace(/\s+/g,' ').trim();
+  var match=text.match(/^.*?[.!?](?=\s+[A-Z“”"'])/);
+  return (match?match[0]:text).trim();
+}
+function safeJsonLd(value){
+  return JSON.stringify(value).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+}
+function replaceSlot(source,slot,value){
+  if(source.indexOf(slot)<0)throw new Error('The article template is missing '+slot+'.');
+  return source.split(slot).join(value);
+}
+function metadataTags(description,url,data){
+  return '<meta name="description" content="'+esc(description)+'">'+
+    '<link rel="canonical" href="'+esc(url)+'">'+
+    '<script type="application/ld+json">'+safeJsonLd(data)+'<\/script>';
+}
+function setPageMetadata(page,description,url,data){
+  page=page.replace(/<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/gi,'');
+  page=page.replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi,'');
+  page=page.replace(/<script\b(?=[^>]*\btype=["']application\/ld\+json["'])[^>]*>[\s\S]*?<\/script>/gi,'');
+  var tags=metadataTags(description,url,data);
+  if(!/<\/title>/i.test(page))throw new Error('The page template has no title element.');
+  return page.replace(/<\/title>/i,function(end){return end+tags;});
+}
+function partsOf(indexHtml){
+  var head=(indexHtml.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)||[''])[0];
+  var ads=(head.match(/<script\b(?=[^>]*pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js)[^>]*>[\s\S]*?<\/script>/i)||[''])[0];
+  var beacon=(head.match(/<script\b(?=[^>]*static\.cloudflareinsights\.com\/beacon\.min\.js)[^>]*>[\s\S]*?<\/script>/i)||[''])[0];
+  if(!ads)throw new Error('index.html has no AdSense head snippet; refusing to make an untracked page.');
+  if(!beacon)throw new Error('index.html has no Cloudflare beacon; refusing to make an untracked page.');
+  var style=(indexHtml.match(/<style>[\s\S]*?<\/style>/i)||[''])[0];
+  var header=(indexHtml.match(/<header\b[\s\S]*?<\/header>/i)||[''])[0];
+  var footer=(indexHtml.match(/<footer\b[\s\S]*?<\/footer>/i)||[''])[0];
+  var js=(indexHtml.match(/<script>[\s\S]*?<\/script>/i)||[''])[0];
+  return {style:style,header:header,footer:footer,js:js,adsense:ads,beacon:beacon};
+}
+function sectionDescription(s){
+  if(s.description)return s.description;
+  var count=(s.pieces||[]).length;
+  return s.label+' gathers '+count+' cricket article'+(count===1?'':'s')+' on Cover Drive.';
+}
+function rebuildLanding(indexText,s){
+  var t=indexText;
+  var description=sectionDescription(s);
+  var url=SITE_ROOT+s.key+'.html';
+  t=t.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+esc(s.label)+'</title>');
+  t=t.replace(/<nav class="nav">[\s\S]*?<\/nav>/,navHtml(s.key));
+  var a=t.indexOf('</header>')+'</header>'.length;
+  var b=t.lastIndexOf('<footer');
+  if(a<0||b<0)return t;
+  var thumbs=s.pieces.filter(function(p){return !!p.thumb}).slice(0,3).map(function(p){return p.thumb});
+  while(thumbs.length<3)thumbs.push('img/batsman.jpg');
+  var hero='<section class="hero short"><div class="grid row3">'+thumbs.map(function(x){return '<figure><img src="'+x+'" alt=""></figure>'}).join('')+'</div><div class="veil"></div><div class="hin"><h1>'+esc(s.line1)+'<br>'+esc(s.label)+'</h1><div class="rule"></div></div></section>';
+  var rows=s.pieces.map(function(p,i){return '<a class="row'+(i%2?' alt':'')+'" href="'+p.slug+'.html"><span class="thumb"><img src="'+(p.thumb||'img/batsman.jpg')+'" alt=""></span><span class="txt"><span class="ttl">'+esc(p.title)+'</span></span></a>'}).join('');
+  t=t.slice(0,a)+hero+'<main class="list">'+rows+'</main>'+t.slice(b);
+  var schema={'@context':'https://schema.org','@type':'CollectionPage','name':s.label,'description':description,'url':url,'isPartOf':{'@type':'WebSite','@id':SITE_ROOT}};
+  return setPageMetadata(t,description,url,schema);
+}
+function loadSections(){
+  return Promise.all([getFile('sections.json'),getFile(ARTICLE_TEMPLATE_PATH)]).then(function(items){
+    SECTIONS=JSON.parse(items[0].text);
+    ARTICLE_TEMPLATE=items[1].text;
+    renderSections(); fillSectionPicker(); renderAds();
+  });
+}
+function buildPage(indexHtml,title,body,cover){
+  if(!ARTICLE_TEMPLATE)throw new Error('The article template did not load.');
+  var p=partsOf(indexHtml);
+  var slug=($('slug').value.trim()||slugify(title));
+  var current=pieceForSlug(slug);
+  var description=String($('description').value||'').replace(/\s+/g,' ').trim()||
+    (current&&current.description)||firstSentenceFromBlocks(blocks);
+  if(!description)throw new Error('Add a first paragraph so the page has an honest description.');
+  var author=String($('author').value||'').trim()||(current&&current.author)||'';
+  var published=(current&&current.datePublished)||todayISO();
+  var modified=todayISO();
+  var url=SITE_ROOT+slug+'.html';
+  var imageUrl='';
+  if(cover&&!/^blob:/i.test(String(cover))){imageUrl=/^https:\/\//i.test(String(cover))?String(cover):new URL(String(cover),SITE_ROOT).href;}
+  var schema={'@context':'https://schema.org','@type':'Article','headline':title,'description':description,
+    'datePublished':published,'dateModified':modified,'mainEntityOfPage':{'@type':'WebPage','@id':url},
+    'url':url,'publisher':{'@type':'Organization','name':'Cover Drive','url':SITE_ROOT}};
+  if(imageUrl)schema.image=imageUrl;
+  if(author)schema.author={'@type':'Person','name':author};
+  LAST_BUILD_META={description:description,author:author,datePublished:published,dateModified:modified,image:imageUrl};
+  var page=ARTICLE_TEMPLATE;
+  page=replaceSlot(page,'{{TITLE}}',esc(title));
+  page=replaceSlot(page,'{{META_DESCRIPTION}}','<meta name="description" content="'+esc(description)+'">');
+  page=replaceSlot(page,'{{CANONICAL_LINK}}','<link rel="canonical" href="'+esc(url)+'">');
+  page=replaceSlot(page,'{{JSONLD_BLOCK}}','<script type="application/ld+json">'+safeJsonLd(schema)+'<\/script>');
+  page=replaceSlot(page,'{{ADSENSE_SCRIPT}}',p.adsense);
+  page=replaceSlot(page,'{{CLOUDFLARE_BEACON}}',p.beacon);
+  page=replaceSlot(page,'{{PAGE_STYLE}}',p.style);
+  page=replaceSlot(page,'{{SITE_HEADER}}',p.header);
+  page=replaceSlot(page,'{{ARTICLE_HERO}}',heroHtml(cover,title));
+  page=replaceSlot(page,'{{ARTICLE_BODY}}',body);
+  page=replaceSlot(page,'{{SITE_FOOTER}}',p.footer);
+  page=replaceSlot(page,'{{PAGE_SCRIPT}}',p.js);
+  page=page.replace(/\{\{[A-Z_]+\}\}/g,function(x){throw new Error('Unfilled template slot '+x+'.')});
+  return page;
+}
+/* ---------- end shared page metadata and article template ---------- */
 
 /* ---------- start ---------- */
 showGate();

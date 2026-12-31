@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{TITLE}}</title>
+  <!-- Required page-specific slots: a one-sentence description, this page's HTTPS canonical, and its JSON-LD. -->
+  {{META_DESCRIPTION}}
+  {{CANONICAL_LINK}}
+  {{JSONLD_BLOCK}}
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <!-- These exact shared scripts are taken from index.html when the admin builds a page. -->
+  {{ADSENSE_SCRIPT}}
+  {{CLOUDFLARE_BEACON}}
+  {{PAGE_STYLE}}
+</head>
+<body>
+  {{SITE_HEADER}}
+  {{ARTICLE_HERO}}
+  <article class="art">{{ARTICLE_BODY}}</article>
+  <script src="/ads.js" defer></script>
+  {{SITE_FOOTER}}
+  {{PAGE_SCRIPT}}
+</body>
+</html>

@@ -8,19 +8,32 @@
         {
           "title": "Ship Minus Captain",
           "slug": "ship-minus-captain",
-          "thumb": "img/ship.png"
+          "thumb": "img/ship.png",
+          "description": "It was the 40th over on Day 1 when Kohli chased a ball to the boundary and dived to stop it.",
+          "datePublished": "2026-12-30",
+          "dateModified": "2026-12-31",
+          "image": "img/ship.jpg"
         },
         {
           "title": "Decoding the Youngsters Formula",
           "slug": "decoding-the-youngsters-formula",
-          "thumb": "img/decoding.png"
+          "thumb": "img/decoding.png",
+          "description": "Henry Nicholls' gritty century against South Africa opens a look at New Zealand's approach to young players.",
+          "datePublished": "2026-12-30",
+          "dateModified": "2026-12-31",
+          "image": "img/decoding.png"
         },
         {
           "title": "Silent Resource Maximum Performance",
           "slug": "silent-resource-maximum-performance",
-          "thumb": "img/silent.png"
+          "thumb": "img/silent.png",
+          "description": "India had a huge total to surpass to take a crucial lead in the game.",
+          "datePublished": "2026-12-30",
+          "dateModified": "2026-12-31",
+          "image": "img/silent.png"
         }
-      ]
+      ],
+      "description": "Analogy collects cricket essays on leadership, young players and performance."
     },
     {
       "key": "reminiscence",
@@ -30,19 +43,33 @@
         {
           "title": "A Day of Firsts",
           "slug": "new-years-day-cricket",
-          "thumb": "img/new-years-day-cricket.png"
+          "thumb": "img/new-years-day-cricket.png",
+          "description": "Twenty-nine Tests began on 1 January, and their stories form a collection of cricketing firsts.",
+          "datePublished": "2026-12-31",
+          "dateModified": "2026-12-31",
+          "image": "img/ny-scg-1903.jpg",
+          "author": "S Varun Athreya"
         },
         {
           "title": "Sri Lanka v South Africa in CT",
           "slug": "sri-lanka-v-south-africa-in-ct",
-          "thumb": "img/sa-sl.png"
+          "thumb": "img/sa-sl.png",
+          "description": "Sri Lanka's Champions Trophy games against South Africa shared a pattern: the toss winner chose to field, then lost.",
+          "datePublished": "2026-12-30",
+          "dateModified": "2026-12-31",
+          "image": "img/sa-sl.png"
         },
         {
           "title": "ICC Tournaments Sub Continent Domination??!!",
           "slug": "icc-tournaments-sub-continent-domination",
-          "thumb": "img/icc.png"
+          "thumb": "img/icc.png",
+          "description": "The subcontinent's cricket teams have dominated the ICC's major tournaments since their inception.",
+          "datePublished": "2026-12-30",
+          "dateModified": "2026-12-31",
+          "image": "img/icc.png"
         }
-      ]
+      ],
+      "description": "Reminiscence brings together cricket stories about New Year's Tests, Sri Lanka's Champions Trophy games and the subcontinent's tournament history."
     }
   ],
   "ads": {
