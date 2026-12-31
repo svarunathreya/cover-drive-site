@@ -518,12 +518,12 @@ function rebuildLanding(indexText,s){
   var b=t.lastIndexOf('<footer');
   if(a<0||b<0)return t;
   var thumbs=s.pieces.filter(function(p){return !!p.thumb}).slice(0,3).map(function(p){return p.thumb});
-  while(thumbs.length<3)thumbs.push('img/batsman.png');
+  while(thumbs.length<3)thumbs.push('img/batsman.jpg');
   var hero='<section class="hero short"><div class="grid row3">'+
     thumbs.map(function(x){return '<figure><img src="'+x+'" alt=""></figure>'}).join('')+
     '</div><div class="veil"></div><div class="hin"><h1>'+esc(s.line1)+'<br>'+esc(s.label)+'</h1><div class="rule"></div></div></section>';
   var rows=s.pieces.map(function(p){
-    return '<a class="row" href="'+p.slug+'.html"><span class="thumb"><img src="'+(p.thumb||'img/batsman.png')+'" alt=""></span><span class="txt"><span class="ttl">'+esc(p.title)+'</span></span></a>';
+    return '<a class="row" href="'+p.slug+'.html"><span class="thumb"><img src="'+(p.thumb||'img/batsman.jpg')+'" alt=""></span><span class="txt"><span class="ttl">'+esc(p.title)+'</span></span></a>';
   }).join('');
   return t.slice(0,a)+hero+'<main class="list">'+rows+'</main>'+t.slice(b);
 }
@@ -808,7 +808,7 @@ $('previewBtn').onclick=function(){
   var list=blocks.map(function(b){return b});
   list.forEach(function(b){ if(b.type==='img'&&!b.srcPath) b.srcPath=b.preview });
   getFile('index.html').then(function(f){
-    var html=buildPage(f.text,title,bodyHtml(list),hero?hero.preview:(list.filter(function(b){return b.type==='img'})[0]||{}).srcPath||'img/batsman.png');
+    var html=buildPage(f.text,title,bodyHtml(list),hero?hero.preview:(list.filter(function(b){return b.type==='img'})[0]||{}).srcPath||'img/batsman.jpg');
     html=html.replace(/<nav class="nav">[\s\S]*?<\/nav>/,navHtml(section));
     var w=window.open('','_blank');
     w.document.open(); w.document.write(html); w.document.close();
@@ -834,7 +834,7 @@ $('publishBtn').onclick=function(){
   imgs.forEach(function(b){b.srcPath='img/uploads/'+slug+'-'+(++n)+'.'+extOf(b.name,b.mime)});
   if(cover)cover.srcPath='img/uploads/'+slug+'-cover.'+extOf(cover.name,cover.mime);
   var firstImg=imgs[0]?imgs[0].srcPath:null;
-  var coverSrc=cover?cover.srcPath:(firstImg||(sec.pieces[0]?sec.pieces[0].thumb:'img/batsman.png'));
+  var coverSrc=cover?cover.srcPath:(firstImg||(sec.pieces[0]?sec.pieces[0].thumb:'img/batsman.jpg'));
   var ownPic=cover?cover.srcPath:firstImg;
   var blobs=[];
   if(cover)blobs.push({path:cover.srcPath,content:b64bytes(cover.bytes)});

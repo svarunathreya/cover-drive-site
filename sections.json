@@ -8,7 +8,7 @@
         {
           "title": "Ship Minus Captain",
           "slug": "ship-minus-captain",
-          "thumb": "img/ship.png"
+          "thumb": "img/ship.jpg"
         },
         {
           "title": "Decoding the Youngsters Formula",
@@ -46,7 +46,7 @@
     }
   ],
   "ads": {
-    "enabled": false,
+    "enabled": true,
     "pubId": "ca-pub-6392201389194366",
     "slot": ""
   }
