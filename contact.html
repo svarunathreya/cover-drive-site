@@ -46,13 +46,15 @@ a{color:inherit;text-decoration:none}
 .wrap p{margin:0 0 1.6em}
 .wrap p:last-child{margin-bottom:0}
 /* list */
-.list{max-width:1030px;margin:0 auto;padding:18px 24px 110px}
-.row{display:grid;grid-template-columns:220px 1fr;gap:30px;align-items:center;padding:26px 0;border-bottom:1px solid #e6e3da;cursor:pointer}
+.list{max-width:1030px;margin:0 auto;padding:26px 24px 120px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,58px);align-items:center;padding:clamp(30px,3.6vw,54px) 0;cursor:pointer}
 .list .row:first-child{border-top:1px solid #e6e3da}
-.thumb{width:220px;height:110px;overflow:hidden;background:#eee;transition:transform .18s ease}
+.row.alt .thumb{order:2}
+.row.alt .txt{order:1}
+.thumb{width:100%;aspect-ratio:2/1;overflow:hidden;background:#eee;transition:transform .18s ease}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .txt{min-width:0}
-.ttl{display:inline-block;position:relative;padding-bottom:14px;font-family:"Oswald",sans-serif;font-weight:400;font-size:clamp(21px,2.4vw,29px);line-height:1.14;letter-spacing:.005em;color:#212121}
+.ttl{display:inline-block;position:relative;padding-bottom:16px;font-family:"Oswald",sans-serif;font-weight:400;font-size:clamp(26px,3.4vw,44px);line-height:1.08;letter-spacing:.002em;color:#212121}
 .ttl::after{content:"";position:absolute;left:0;bottom:0;height:7px;width:0;background:#1E5FD0;transition:width .22s ease}
 .meta{display:block;margin-top:2px;font:600 11px/1 "Open Sans",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#6a6a63}
 .row:hover .ttl::after,.row:focus-visible .ttl::after{width:100%}
@@ -181,8 +183,10 @@ p.status.err {
  .hin{padding:96px 18px 46px}
  .rule{height:5px;margin-top:20px}
  .list{padding:34px 16px 70px}
- .row{grid-template-columns:1fr;gap:14px;padding:20px 0}
- .thumb{width:100%;height:150px}
+ .row{grid-template-columns:1fr;gap:16px;padding:28px 0}
+ .row.alt .thumb{order:0}
+ .row.alt .txt{order:1}
+ .ttl{font-size:clamp(24px,6.6vw,32px);padding-bottom:14px}
  .wrap,.art{padding:44px 18px 64px}
  .menu{position:fixed;left:16px;right:16px;top:58px;min-width:0}
  .hd.solid .menu{top:50px}
