@@ -135,7 +135,7 @@ input[type=file]{margin-top:8px;font-size:14px}
       <label>Ad unit ID, optional <input id="adsSlot" type="text" placeholder="leave blank for auto ads" autocomplete="off" spellcheck="false"></label>
     </div>
     <label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:#212121;margin:0"><input id="adsOn" type="checkbox" style="width:auto;margin:0"> <span>Show ads on the article pages</span></label>
-    <p class="hint" style="margin:14px 0 0">Saving writes sections.json and ads.txt in one commit. While the switch is off there is no AdSense code on any page and no ads.txt; the About, Contact and Privacy pages never carry ads.</p>
+    <p class="hint" style="margin:14px 0 0">Saving writes sections.json and ads.txt in one commit. ads.txt is written whenever a publisher ID is saved, because AdSense ownership verification needs it. The switch only decides whether the ad slots are drawn on the article pages; About, Contact and Privacy never carry a slot.</p>
   </div>
 
   <div class="grid2">
@@ -193,6 +193,7 @@ input[type=file]{margin-top:8px;font-size:14px}
 (function(){
 'use strict';
 var OWNER='svarunathreya', REPO='cover-drive-site', BRANCH='main';
+var ADSCLIENT='ca-pub-6392201389194366'; /* the AdSense verification snippet, kept in the head of every page */
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
 var STORE='cd_admin_v1';
 var token=null, blocks=[{type:'p',text:''}], hero=null, busy=false;
@@ -535,6 +536,7 @@ function buildPage(indexHtml,title,body,cover){
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'+
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'+
     '<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">'+
+    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADSCLIENT+'" crossorigin="anonymous"><\/script>'+
     p.style+'</head><body>'+p.header+heroHtml(cover,title)+'<article class="art">'+body+'</article><script src="/ads.js" defer><\/script>'+p.footer+p.js+'</body></html>';
 }
 
@@ -775,9 +777,12 @@ function adsTxt(pub){ return 'google.com, '+pub.replace(/^ca-/,'')+', DIRECT, f0
 function renderAds(){
   var a=SECTIONS.ads||{};
   $('adsPub').value=a.pubId||''; $('adsSlot').value=a.slot||''; $('adsOn').checked=!!a.enabled;
-  $('adsState').textContent=(a.enabled&&a.pubId)
-    ? 'On, publisher '+a.pubId+'. The AdSense code loads on the article pages and /ads.txt is in the repo.'
-    : 'Off. No AdSense code, no ad slots, no ads.txt.';
+  $('adsState').textContent=a.pubId
+    ? ((a.enabled
+        ? 'On, publisher '+a.pubId+'. The ad slots are drawn on the article pages.'
+        : 'Slots off, publisher '+a.pubId+'. The AdSense verification snippet and /ads.txt stay in place; no ad slot is drawn anywhere.')
+       + ' The AdSense snippet is in the head of every page.')
+    : 'No publisher ID saved. No AdSense code on any page and no ads.txt.';
 }
 $('adsSave').onclick=function(){
   if(busy)return;
@@ -787,7 +792,7 @@ $('adsSave').onclick=function(){
   if(slot&&!/^\d{6,}$/.test(slot)){alert('The ad unit ID is the number from the ad unit, or leave it blank.');return}
   SECTIONS.ads={enabled:on,pubId:pub,slot:slot};
   var extra={};
-  extra['ads.txt']=(on&&pub)?adsTxt(pub):null;
+  extra['ads.txt']=pub?adsTxt(pub):null; /* verification needs it even while the slots are off */
   busy=true; $('adsSave').disabled=true; clearLog();
   saveSections((on&&pub)?'Advertising on':'Advertising off', extra).then(function(){
     renderAds();

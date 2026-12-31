@@ -14,11 +14,18 @@
       var client = String(ads.pubId || '').trim();
       if (!ads.enabled || !/^ca-pub-\d{16}$/.test(client)) return;
 
-      var loader = document.createElement('script');
-      loader.async = true;
-      loader.src = LOADER + '?client=' + encodeURIComponent(client);
-      loader.crossOrigin = 'anonymous';
-      document.head.appendChild(loader);
+      /* the verification snippet already sits in the head of every page; only
+         add the loader if it is somehow missing, so it never loads twice */
+      var loaded = [].some.call(document.scripts, function (s) {
+        return (s.src || '').indexOf('adsbygoogle.js') >= 0;
+      });
+      if (!loaded) {
+        var loader = document.createElement('script');
+        loader.async = true;
+        loader.src = LOADER + '?client=' + encodeURIComponent(client);
+        loader.crossOrigin = 'anonymous';
+        document.head.appendChild(loader);
+      }
 
       var slot = String(ads.slot || '').trim();
       var paras = [].filter.call(art.children, function (el) { return el.tagName === 'P'; });
