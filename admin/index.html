@@ -523,7 +523,7 @@ function rebuildLanding(indexText,s){
     thumbs.map(function(x){return '<figure><img src="'+x+'" alt=""></figure>'}).join('')+
     '</div><div class="veil"></div><div class="hin"><h1>'+esc(s.line1)+'<br>'+esc(s.label)+'</h1><div class="rule"></div></div></section>';
   var rows=s.pieces.map(function(p){
-    return '<a class="row" href="'+p.slug+'.html"><span class="thumb"><img src="'+(p.thumb||'img/batsman.png')+'" alt=""></span><span class="bar">'+esc(p.title)+'</span></a>';
+    return '<a class="row" href="'+p.slug+'.html"><span class="thumb"><img src="'+(p.thumb||'img/batsman.png')+'" alt=""></span><span class="txt"><span class="ttl">'+esc(p.title)+'</span><span class="meta">'+esc(s.label)+'</span></span></a>';
   }).join('');
   return t.slice(0,a)+hero+'<main class="list">'+rows+'</main>'+t.slice(b);
 }
