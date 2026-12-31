@@ -28,6 +28,11 @@
       "line1": "Cricket",
       "pieces": [
         {
+          "title": "A Day of Firsts",
+          "slug": "new-years-day-cricket",
+          "thumb": "img/new-years-day-cricket.png"
+        },
+        {
           "title": "Sri Lanka v South Africa in CT",
           "slug": "sri-lanka-v-south-africa-in-ct",
           "thumb": "img/sa-sl.png"
