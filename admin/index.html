@@ -123,6 +123,21 @@ input[type=file]{margin-top:8px;font-size:14px}
     <p class="hint" style="margin:10px 0 0">Removing a piece deletes its page, its menu entry and its landing-page row in one go. The repo keeps the old copy, so it can be restored from history.</p>
   </div>
 
+  <div class="card" style="margin:0 0 20px">
+    <div class="bar" style="margin:0 0 10px">
+      <h1 style="font-size:17px">Advertising</h1>
+      <span class="spacer"></span>
+      <button id="adsSave" class="btn small">Save</button>
+    </div>
+    <p class="hint" id="adsState" style="margin:0 0 14px">Off. No AdSense code, no ad slots, no ads.txt.</p>
+    <div class="two">
+      <label>AdSense publisher ID <input id="adsPub" type="text" placeholder="ca-pub-0000000000000000" autocomplete="off" spellcheck="false"></label>
+      <label>Ad unit ID, optional <input id="adsSlot" type="text" placeholder="leave blank for auto ads" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <label style="display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:#212121;margin:0"><input id="adsOn" type="checkbox" style="width:auto;margin:0"> <span>Show ads on the article pages</span></label>
+    <p class="hint" style="margin:14px 0 0">Saving writes sections.json and ads.txt in one commit. While the switch is off there is no AdSense code on any page and no ads.txt; the About, Contact and Privacy pages never carry ads.</p>
+  </div>
+
   <div class="grid2">
     <div class="card">
       <label>Title <input id="title" type="text" placeholder="Sri Lanka v South Africa in CT"></label>
@@ -520,7 +535,7 @@ function buildPage(indexHtml,title,body,cover){
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'+
     '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'+
     '<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">'+
-    p.style+'</head><body>'+p.header+heroHtml(cover,title)+'<article class="art">'+body+'</article>'+p.footer+p.js+'</body></html>';
+    p.style+'</head><body>'+p.header+heroHtml(cover,title)+'<article class="art">'+body+'</article><script src="/ads.js" defer><\/script>'+p.footer+p.js+'</body></html>';
 }
 
 /* ---------- commit ---------- */
@@ -751,9 +766,35 @@ $('newSec').onclick=function(){
 function loadSections(){
   return getFile('sections.json').then(function(f){
     SECTIONS=JSON.parse(f.text);
-    renderSections(); fillSectionPicker();
+    renderSections(); fillSectionPicker(); renderAds();
   });
 }
+
+/* ---------- advertising ---------- */
+function adsTxt(pub){ return 'google.com, '+pub.replace(/^ca-/,'')+', DIRECT, f08c47fec0942fa0\n' }
+function renderAds(){
+  var a=SECTIONS.ads||{};
+  $('adsPub').value=a.pubId||''; $('adsSlot').value=a.slot||''; $('adsOn').checked=!!a.enabled;
+  $('adsState').textContent=(a.enabled&&a.pubId)
+    ? 'On, publisher '+a.pubId+'. The AdSense code loads on the article pages and /ads.txt is in the repo.'
+    : 'Off. No AdSense code, no ad slots, no ads.txt.';
+}
+$('adsSave').onclick=function(){
+  if(busy)return;
+  var pub=$('adsPub').value.trim().toLowerCase(), slot=$('adsSlot').value.trim(), on=$('adsOn').checked;
+  if(pub&&!/^ca-pub-\d{16}$/.test(pub)){alert('The publisher ID is the ca-pub- number from AdSense: ca-pub- followed by sixteen digits.');return}
+  if(on&&!pub){alert('Add the ca-pub- publisher ID before switching advertising on.');return}
+  if(slot&&!/^\d{6,}$/.test(slot)){alert('The ad unit ID is the number from the ad unit, or leave it blank.');return}
+  SECTIONS.ads={enabled:on,pubId:pub,slot:slot};
+  var extra={};
+  extra['ads.txt']=(on&&pub)?adsTxt(pub):null;
+  busy=true; $('adsSave').disabled=true; clearLog();
+  saveSections((on&&pub)?'Advertising on':'Advertising off', extra).then(function(){
+    renderAds();
+    say((on&&pub)?'Ads are on. Give Google a few minutes, then the slots appear on the article pages.'
+                 :'Ads are off. No AdSense code, no ad slots, no ads.txt.');
+  }).catch(function(){}).then(function(){ busy=false; $('adsSave').disabled=false; });
+};
 
 /* ---------- publish ---------- */
 $('previewBtn').onclick=function(){

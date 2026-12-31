@@ -44,5 +44,10 @@
         }
       ]
     }
-  ]
+  ],
+  "ads": {
+    "enabled": false,
+    "pubId": "",
+    "slot": ""
+  }
 }
