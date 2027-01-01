@@ -1,6 +1,23 @@
 {
   "sections": [
     {
+      "key": "insights",
+      "label": "Insights",
+      "line1": "Cricket",
+      "description": "Insights is Cover Drive analysis: what the record at a ground, in a series or across a career actually says, counted match by match.",
+      "pieces": [
+        {
+          "title": "The Test that has quietly become the one to watch",
+          "slug": "australia-v-new-zealand-scg",
+          "thumb": "img/in-scg-covers-2006.jpg",
+          "description": "Seven New Year Tests of toss, spin, crowd and weather at the SCG, and what they say about the fourth Test between Australia and New Zealand.",
+          "datePublished": "2027-01-01",
+          "dateModified": "2027-01-01",
+          "image": "img/in-scg-covers-2006.jpg"
+        }
+      ]
+    },
+    {
       "key": "analogy",
       "label": "Analogy",
       "line1": "Cricket Management",

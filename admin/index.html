@@ -929,6 +929,7 @@ var IMG_VARIANTS={
   'img/sa-sl.png':[[480,'img/sa-sl-480.jpg'],[491,'img/sa-sl.png']],
   'img/ship.jpg':[[480,'img/ship-480.jpg'],[800,'img/ship-800.jpg'],[900,'img/ship.jpg']],
   'img/decoding.png':[[480,'img/decoding-480.jpg'],[800,'img/decoding-800.jpg'],[900,'img/decoding.png']],
+  'img/in-scg-covers-2006.jpg':[[480,'img/in-scg-covers-2006-480.jpg'],[800,'img/in-scg-covers-2006-800.jpg'],[1598,'img/in-scg-covers-2006.jpg']],
   'img/silent.png':[[480,'img/silent-480.jpg'],[800,'img/silent-800.jpg'],[900,'img/silent.png']]
 };
 function imgMarkup(src,sizes){
@@ -947,8 +948,11 @@ function rebuildLanding(indexText,s){
   var b=t.lastIndexOf('<footer');
   if(a<0||b<0)return t;
   var thumbs=s.pieces.filter(function(p){return !!p.thumb}).slice(0,3).map(function(p){return p.thumb});
-  while(thumbs.length<3)thumbs.push('img/batsman.jpg');
-  var hero='<section class="hero short"><div class="grid row3">'+thumbs.map(function(x){return '<figure>'+imgMarkup(x,HERO_SIZES)+'</figure>'}).join('')+'</div><div class="veil"></div><div class="hin"><h1>'+esc(s.line1)+'<br>'+esc(s.label)+'</h1><div class="rule"></div></div></section>';
+  var grid;
+  if(thumbs.length===1){grid='<div class="grid one"><figure>'+imgMarkup(thumbs[0],'100vw')+'</figure></div>'}
+  else{while(thumbs.length<3)thumbs.push('img/batsman.jpg');
+    grid='<div class="grid row3">'+thumbs.map(function(x){return '<figure>'+imgMarkup(x,HERO_SIZES)+'</figure>'}).join('')+'</div>'}
+  var hero='<section class="hero short">'+grid+'<div class="veil"></div><div class="hin"><h1>'+esc(s.line1)+'<br>'+esc(s.label)+'</h1><div class="rule"></div></div></section>';
   var rows=s.pieces.map(function(p,i){return '<a class="row'+(i%2?' alt':'')+'" href="'+p.slug+'.html"><span class="thumb">'+imgMarkup(p.thumb||'img/batsman.jpg',THUMB_SIZES)+'</span><span class="txt"><span class="ttl">'+esc(p.title)+'</span></span></a>'}).join('');
   t=t.slice(0,a)+hero+'<main class="list">'+rows+'</main>'+t.slice(b);
   var schema={'@context':'https://schema.org','@type':'CollectionPage','name':s.label,'description':description,'url':url,'isPartOf':{'@type':'WebSite','@id':SITE_ROOT}};
